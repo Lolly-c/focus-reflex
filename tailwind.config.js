@@ -4,10 +4,6 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
-      gradientColorStops: {
-        lightGradient: ['#9EECD9', '#2FB8FF'],
-        darkGradient: ['#2FB8FF', '#9EECD9'],
-      },
       colors: {
         light: {
           white: '#FFFFFF',
