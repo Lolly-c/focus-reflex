@@ -16,10 +16,7 @@ export const themes: Themes = {
     },
     pressed: {
       backgroundGradient: ['#191B1F', '#2C2F36'],
-      boxShadow: [
-        'inset 4px 4px 8px rgba(0,0,0,0.6)',
-        'inset -2px -2px 4px rgba(255,255,255,0.1)',
-      ],
+      boxShadow: ['inset 4px 4px 8px rgba(0,0,0,0.6)', 'inset -2px -2px 4px rgba(255,255,255,0.1)'],
     },
   },
   light: {
@@ -27,16 +24,13 @@ export const themes: Themes = {
       backgroundGradient: ['#F1F2F4', '#d2d4d9'],
       borderGradient: ['rgba(255,255,255,0.2)', 'rgba(0,0,0,0.05)', 'rgba(0,0,0,0.12)'],
       subtleOuter: ['#e3e5e8', '#ffffff'],
-      subtleInner: ['rgba(255,255,255,0.1)', 'rgba(0,0,0,0.1)', 'rgba(0,0,0,0.05)'],
+      subtleInner: ['rgba(255,255,255,0.1)', 'rgba(0,0,0,0.05)', 'rgba(0,0,0,0.05)'],
       subtleBorder: 'rgba(0, 0, 0, 0.06)',
       boxShadow: ['4px 4px 10px rgba(0,0,0,0.1)', '-3px -3px 6px rgba(255,255,255,0.8)'],
     },
     pressed: {
       backgroundGradient: ['#D1D5DB', '#F3F4F6'],
-      boxShadow: [
-        'inset 3px 3px 6px rgba(0,0,0,0.2)',
-        'inset -2px -2px 4px rgba(255,255,255,0.8)',
-      ],
+      boxShadow: ['inset 3px 3px 6px rgba(0,0,0,0.2)', 'inset -2px -2px 4px rgba(255,255,255,0.8)'],
     },
   },
-}; 
+};
