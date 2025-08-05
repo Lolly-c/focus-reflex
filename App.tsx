@@ -8,6 +8,7 @@ import { ThemeSwitch } from './componens/ThemeSwitch';
 import { IconButton } from './ui/Button/IconButton';
 import { Button } from './ui/Button/Button';
 import { Input } from './ui/Input';
+import { Icon } from './ui/Icon';
 import './global.css';
 
 export default function App() {
@@ -24,13 +25,11 @@ export default function App() {
                   onPress={() => console.log('Profile')}
                   theme={theme}
                   icon={
-                    <Text className="text-black dark:text-white">
-                      <Ionicons
-                        name={theme === 'light' ? 'sunny-outline' : 'moon-outline'}
-                        size={28}
-                        color="gray"
-                      />
-                    </Text>
+                    <Icon
+                      name="User"
+                      size={24}
+                      color={theme === 'light' ? '#757E95' : '#EBEBF599'}
+                    />
                   }
                   size={60}
                 />
@@ -45,9 +44,11 @@ export default function App() {
                   onPress={() => console.log('Settings')}
                   theme={theme}
                   icon={
-                    <Text className="text-black dark:text-white">
-                      <Ionicons name="settings-outline" size={32} color="gray" />
-                    </Text>
+                    <Icon
+                      name="Setting"
+                      size={24}
+                      color={theme === 'light' ? '#757E95' : '#EBEBF599'}
+                    />
                   }
                   size={60}
                 />
@@ -57,7 +58,7 @@ export default function App() {
           <View className="w-full flex-row items-center justify-between px-4 pb-10">
             <ThemeSwitch />
           </View>
-          <View className="w-full  items-center  justify-between gap-5 px-4 pb-20">
+          <View className="w-full  items-center  justify-between gap-5 px-4 ">
             <Input placeholder="Enter your email" theme={theme} />
             <Input
               label="Username"
@@ -65,58 +66,6 @@ export default function App() {
               startElement={<Ionicons name="mail" size={24} color="gray" />}
               theme={theme}
             />
-          </View>
-          <View className="w-full flex-row items-center justify-between px-4">
-            <RaisedWrapper
-              level={2}
-              size={107}
-              borderRadius={50}
-              theme={theme}
-              className=" !w-full "
-            >
-              <View className="w-full flex-row items-center  justify-between px-10">
-                <RaisedWrapper level={3} size={60} borderRadius={100} theme={theme}>
-                  <SunkenWrapper level={1} size={60} borderRadius={80} theme={theme}>
-                    <IconButton
-                      onPress={() => console.log('')}
-                      theme={theme}
-                      icon={
-                        <Text className="text-black dark:text-white">
-                          {theme === 'light' ? '☀️' : '🌙'}
-                        </Text>
-                      }
-                      size={60}
-                    />
-                  </SunkenWrapper>
-                </RaisedWrapper>
-
-                <IconButton
-                  size={60}
-                  icon={<Text>✖️</Text>}
-                  onPress={() => {}}
-                  theme={theme}
-                  variant="subtle"
-                />
-                <IconButton
-                  size={60}
-                  icon={<Text className="text-xl text-black dark:text-white">✔️</Text>}
-                  onPress={() => {}}
-                  variant="flat"
-                  theme={theme}
-                />
-
-                <RaisedWrapper level={3} size={60} borderRadius={100} theme={theme}>
-                  <SunkenWrapper level={1} size={60} borderRadius={80} theme={theme}>
-                    <IconButton
-                      onPress={() => {}}
-                      theme={theme}
-                      icon={<Text className="text-black dark:text-white">🔒</Text>}
-                      size={60}
-                    />
-                  </SunkenWrapper>
-                </RaisedWrapper>
-              </View>
-            </RaisedWrapper>
           </View>
 
           <View className="mt-20 w-full flex-row flex-wrap justify-center gap-8 px-3">
