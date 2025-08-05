@@ -62,7 +62,7 @@ export const Button = ({
 
   const textColor = isDanger ? '#FFFFFF' : theme === 'light' ? '#007AFF' : '#4A9EFF';
 
-  const bgColor = isDanger ? '#FF3B30CC' : theme === 'light' ? '#F8F9FA' : '#1F2227';
+  const bgColor = isDanger ? '#FF3B30CC' : theme === 'light' ? '#F8F9FA' : '#2C2F36';
 
   const disabledStyle: ViewStyle = disabled ? { opacity: 0.5 } : {};
 
