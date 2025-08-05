@@ -1,10 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./App.tsx', './components/**/*.{js,jsx,ts,tsx}'],
+  content: ['./App.tsx', './components/**/*.{js,jsx,ts,tsx}', './ui/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
       colors: {
+        primary: {
+          light: '#2FB8FF',
+        },
         light: {
           white: '#FFFFFF',
           background: '#E9EAF0',
