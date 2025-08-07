@@ -7,26 +7,51 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
+    "scheme": "focusreflex",
     "ios": {
       "supportsTablet": true,
-      "bundler": "metro"
+      "bundler": "metro",
+      "bundleIdentifier": "com.anonymous.focus-reflex"
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.anonymous.focusreflex"
     },
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro"
     },
-    "plugins": ["expo-router"]
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "ios": {
+            "enableFullScreenImage_legacy": true,
+            "backgroundColor": "#ffffff",
+            "image": "./assets/splash-image-light.png",
+            "dark": {
+              "image": "./assets/splash-image-dark.png",
+              "backgroundColor": "#201A15"
+            },
+            "imageWidth": 1000
+          },
+          "android": {
+            "backgroundColor": "#ffffff",
+            "image": "./assets/splash-icon-light.png",
+            "resizeMode": "contain",
+            "dark": {
+              "image": "./assets/splash-icon-dark.png",
+              "backgroundColor": "#201a15"
+            },
+            "imageWidth": 200
+          }
+        }
+      ]
+    ]
   }
 }
