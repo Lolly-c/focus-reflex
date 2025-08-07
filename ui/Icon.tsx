@@ -3,10 +3,22 @@ import { View, ViewProps } from 'react-native';
 
 import User from '../assets/icons/user-icon.svg';
 import Setting from '../assets/icons/settings-icon.svg';
+import ArrowLeft from '../assets/icons/arrow-left-icon.svg';
+import Chat from '../assets/icons/chat-icon.svg';
+import Hand from '../assets/icons/hand-icon.svg';
+import Star from '../assets/icons/star-icon.svg';
+import Document from '../assets/icons/doc-icon.svg';
+import ChevronRight from '../assets/icons/chevron-right-icon.svg';
 
 const icons = {
   User,
   Setting,
+  ArrowLeft,
+  Chat,
+  Hand,
+  Star,
+  Document,
+  ChevronRight,
 };
 
 export type IconName = keyof typeof icons;

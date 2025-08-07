@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 
-import { useThemeSwitcher } from '../hooks/useColorScheme';
 import { ToggleSwitch } from '../ui/ToggleSwitch';
+import { useThemeSwitcher } from '@/context/ThemeContext';
 
 export const ThemeSwitch = () => {
   const { theme, toggleTheme } = useThemeSwitcher();
