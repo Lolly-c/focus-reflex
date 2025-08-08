@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { TextInput, Text, View, TextInputProps } from 'react-native';
 
-import { SunkenWrapper } from './Wrrappers/SunkenWrapper';
+import { SunkenWrapper } from './Wrappers/SunkenWrapper';
 import { cn } from '../utils/classnames';
 
 type InputProps = TextInputProps & {
@@ -27,7 +27,7 @@ export const Input = ({
   return (
     <View className="w-full">
       {label && (
-        <Text className="leading-xl text-dark-text-secondary pb-2 pl-6 text-start text-xl font-semibold tracking-[0.38px]">
+        <Text className="leading-xl pb-2 pl-6 text-start text-xl font-semibold tracking-[0.38px] text-dark-text-secondary">
           {label}
         </Text>
       )}
