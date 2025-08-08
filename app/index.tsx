@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <GradientScreenWrapper theme={theme}>
       <ScreenHeader
-        title="Settings"
+        title="Focus Reaction"
         theme={theme}
         onLeftPress={() => router.push('/profile')}
         leftIconName="User"

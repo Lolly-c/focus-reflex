@@ -1,10 +1,12 @@
-import { Stack } from 'expo-router';
-
-import './../global.css';
-import { ThemeProvider } from '@/context/ThemeContext';
+import { QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
 import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import { useEffect } from 'react';
+
+import { ThemeProvider } from '@/context/ThemeContext';
+import { queryClient } from '@/api/queryClient';
+import './../global.css';
 
 SplashScreen.setOptions({
   duration: 1000,
@@ -27,8 +29,10 @@ export default function Layout() {
   }
 
   return (
-    <ThemeProvider>
-      <Stack screenOptions={{ headerShown: false }} />
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }

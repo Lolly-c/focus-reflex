@@ -1,4 +1,6 @@
 import { Text, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import { getProfile } from '@/api/services/profile';
 
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper } from '@/ui';
@@ -7,11 +9,35 @@ import { ScreenHeader, Avatar } from '@/componens';
 export const ProfileScreen = () => {
   const { theme } = useThemeSwitcher();
 
+  const { data, error, isLoading, refetch, isError } = useQuery({
+    queryKey: ['profile'],
+    queryFn: getProfile,
+  });
+
+  const dateJoined = data?.created_at
+    ? new Date(data.created_at).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    : '...';
+
+  if (isLoading) {
+    return (
+      <GradientScreenWrapper theme={theme}>
+        <ScreenHeader title="Profile" theme={theme} />
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-lg text-light-gray-500 dark:text-white">Loading...</Text>
+        </View>
+      </GradientScreenWrapper>
+    );
+  }
+
   return (
     <GradientScreenWrapper theme={theme}>
       <ScreenHeader title="Profile" theme={theme} />
       <View className="mb-6 items-center justify-center">
-        <Avatar theme={theme} />
+        <Avatar theme={theme} imageUrl={data?.avatar_url} />
       </View>
 
       <View className="mb-12">
@@ -38,14 +64,14 @@ export const ProfileScreen = () => {
 
       <View className="mb-8 px-10">
         <Text className="text-center text-xl font-bold text-light-gray-500 dark:text-white">
-          Date Joined: <Text className="text-primary-500">January 10, 2024</Text>
+          Date Joined: <Text className="text-primary-500">{dateJoined}</Text>
         </Text>
       </View>
 
       <View className="w-full px-10">
         <Button
           text="Manage Subscription"
-          onPress={() => {}}
+          onPress={() => refetch()}
           variant="warning"
           theme={theme}
           fullWidth

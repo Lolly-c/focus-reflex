@@ -16,7 +16,7 @@ type RaisedWrapperProps = {
   className?: string;
   theme?: 'light' | 'dark';
   variant?: 'shadow' | 'gradient';
-  shadowColor?: string; // новий пропс
+  shadowColor?: string;
 };
 
 const buildShadow = (level: ShadowLevel, color: string, inverseColor: string): string => {
