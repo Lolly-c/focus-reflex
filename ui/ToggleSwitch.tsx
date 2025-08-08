@@ -7,8 +7,8 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 
-import { SunkenWrapper } from './Wrrappers/SunkenWrapper';
-import { RaisedWrapper } from './Wrrappers/RaisedWrapper';
+import { SunkenWrapper } from './Wrappers/SunkenWrapper';
+import { RaisedWrapper } from './Wrappers/RaisedWrapper';
 
 type ToggleSwitchProps = {
   theme: 'light' | 'dark';
@@ -50,9 +50,13 @@ export const ToggleSwitch = ({
         theme={theme}
         className="flex !h-[60px] !w-[100px] flex-row items-center justify-between px-3"
       >
-        <Text className="top-4.5 absolute left-3.5 text-xl font-semibold text-dark-text-secondary">On</Text>
+        <Text className="top-4.5 absolute left-3.5 text-xl font-semibold text-dark-text-secondary">
+          On
+        </Text>
 
-        <Text className="top-4.5 absolute right-3.5 text-xl font-semibold text-dark-text-secondary">Off</Text>
+        <Text className="top-4.5 absolute right-3.5 text-xl font-semibold text-dark-text-secondary">
+          Off
+        </Text>
 
         <Animated.View
           style={[

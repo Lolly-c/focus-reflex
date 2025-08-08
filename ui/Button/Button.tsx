@@ -1,15 +1,20 @@
-import React, { useRef } from 'react';
-import { Pressable, Animated, Text, Easing, ViewStyle } from 'react-native';
+import React, { useMemo, useRef } from 'react';
+import { Pressable, Animated, Text, Easing, View, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SunkenWrapper } from '../Wrrappers/SunkenWrapper';
-import { RaisedWrapper } from '../Wrrappers/RaisedWrapper';
-import { cn } from '../../utils/classnames';
+
+import { cn } from '@/utils/classnames';
+import { Icon, IconName } from '../Icon';
+import { SunkenWrapper } from '@/ui/Wrappers/SunkenWrapper';
+import { RaisedWrapper } from '@/ui/Wrappers/RaisedWrapper';
+
+type ButtonVariant = 'default' | 'danger' | 'warning' | 'secondary' | 'gradient';
+type ThemeType = 'light' | 'dark';
 
 type ButtonProps = {
   text: string;
   onPress: () => void;
-  variant?: 'default' | 'danger' | 'gradient';
-  theme?: 'light' | 'dark';
+  variant?: ButtonVariant;
+  theme?: ThemeType;
   width?: number;
   height?: number;
   fontSize?: number;
@@ -18,6 +23,12 @@ type ButtonProps = {
   loading?: boolean;
   className?: string;
   fullWidth?: boolean;
+  iconStart?: IconName;
+  iconEnd?: IconName;
+  iconStartColor?: string;
+  iconEndColor?: string;
+  classNameText?: string;
+  iconSize?: number;
 };
 
 export const Button = ({
@@ -27,18 +38,29 @@ export const Button = ({
   theme = 'dark',
   width = 330,
   height = 84,
-  fontSize = 18,
-  borderRadius = 160,
+  fontSize,
+  borderRadius,
   disabled = false,
   loading = false,
   className,
   fullWidth,
+  classNameText,
+  iconStart,
+  iconEnd,
+  iconStartColor,
+  iconEndColor,
+  iconSize = 20,
 }: ButtonProps) => {
   const scale = useRef(new Animated.Value(1)).current;
-
   const isPressedDisabled = disabled || loading;
-  const isDanger = variant === 'danger';
-  const isGradient = variant === 'gradient';
+
+  const calculatedFontSize = fontSize || Math.round(height * 0.22);
+  const calculatedRadius = borderRadius || Math.round(height / 2);
+  const horizontalPadding = Math.round(height * 0.25);
+  const gapSmall = Math.round(height * 0.1);
+  const gapLarge = Math.round(height * 0.14);
+
+  const twoIcons = !!iconStart && !!iconEnd;
 
   const handlePressIn = () => {
     if (isPressedDisabled) return;
@@ -60,40 +82,108 @@ export const Button = ({
     }).start();
   };
 
-  const textColor = isDanger ? '#FFFFFF' : theme === 'light' ? '#007AFF' : '#4A9EFF';
+  const { bgColor, textColor, defaultIconColor } = useMemo(() => {
+    switch (variant) {
+      case 'danger':
+        return { bgColor: '#FF3B30CC', textColor: '#FFFFFF', defaultIconColor: '#FFFFFF' };
+      case 'warning':
+        return {
+          bgColor: '#FFFFFF10',
+          textColor: theme === 'light' ? '#F59E0B' : '#FFCC00',
+          defaultIconColor: '#FFCC00',
+        };
+      case 'secondary':
+        return {
+          bgColor: '#FFFFFF10',
+          textColor: theme === 'light' ? '#757E95' : '#ffffff',
+          defaultIconColor: theme === 'light' ? '#007AFF' : '#4A9EFF',
+        };
+      case 'gradient':
+        return {
+          bgColor: '#2C2F36',
+          textColor: theme === 'light' ? '#007AFF' : '#4A9EFF',
+          defaultIconColor: theme === 'light' ? '#007AFF' : '#4A9EFF',
+        };
+      default:
+        return {
+          bgColor: '#FFFFFF10',
+          textColor: theme === 'light' ? '#007AFF' : '#4A9EFF',
+          defaultIconColor: theme === 'light' ? '#007AFF' : '#4A9EFF',
+        };
+    }
+  }, [variant, theme]);
 
-  const bgColor = isDanger ? '#FF3B30CC' : theme === 'light' ? '#F8F9FA' : '#2C2F36';
-
-  const disabledStyle: ViewStyle = disabled ? { opacity: 0.5 } : {};
+  const disabledClass = disabled ? 'opacity-50' : '';
 
   const content = (
-    <Text
-      style={{
-        fontSize,
-        fontWeight: '600',
-        color: textColor,
-      }}
+    <View
+      className={cn('w-full flex-row items-center', disabledClass)}
+      style={{ paddingHorizontal: horizontalPadding }}
     >
-      {loading ? 'Loading...' : text}
-    </Text>
+      <View style={{ width: iconSize + gapLarge }} className="items-center">
+        {iconStart && (
+          <Icon name={iconStart} size={iconSize} color={iconStartColor || defaultIconColor} />
+        )}
+      </View>
+
+      <View
+        className={cn('flex-1', twoIcons ? 'items-start' : 'items-center')}
+        style={{ paddingLeft: twoIcons ? gapSmall : 0 }}
+      >
+        {loading ? (
+          <ActivityIndicator color={textColor} />
+        ) : (
+          <Text
+            className={cn(classNameText)}
+            style={{
+              fontSize: calculatedFontSize,
+              fontWeight: '600',
+              color: textColor,
+            }}
+          >
+            {text}
+          </Text>
+        )}
+      </View>
+
+      <View style={{ width: iconSize + gapLarge }} className="items-center">
+        {iconEnd && (
+          <Icon name={iconEnd} size={iconSize} color={iconEndColor || defaultIconColor} />
+        )}
+      </View>
+    </View>
   );
 
-  if (isGradient) {
+  const WrapperWithShadow = ({
+    pressed,
+    children,
+  }: {
+    pressed: boolean;
+    children: React.ReactNode;
+  }) => {
+    const Wrapper = pressed ? SunkenWrapper : RaisedWrapper;
     return (
-      <Pressable
-        disabled={isPressedDisabled}
-        onPress={onPress}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        style={{ width: fullWidth ? '100%' : undefined }}
+      <Wrapper
+        width={width}
+        height={height}
+        borderRadius={calculatedRadius}
+        theme={variant === 'danger' ? 'dark' : theme}
+        level={1}
+        className={cn(fullWidth && '!w-full', className)}
+        style={{
+          backgroundColor: bgColor,
+          opacity: 0.9,
+        }}
       >
-        <Animated.View
-          style={{
-            transform: [{ scale }],
-            width: fullWidth ? '100%' : undefined,
-            ...disabledStyle,
-          }}
-        >
+        {children}
+      </Wrapper>
+    );
+  };
+
+  const renderButton = (pressed: boolean) => {
+    if (variant === 'gradient') {
+      return (
+        <WrapperWithShadow pressed={pressed}>
           <LinearGradient
             colors={['#FFFFFF66', 'rgba(0,0,0,0)']}
             start={{ x: 0.5, y: 0 }}
@@ -101,24 +191,25 @@ export const Button = ({
             style={{
               width: fullWidth ? '100%' : width,
               height,
-              borderRadius,
+              borderRadius: calculatedRadius,
               padding: 1.2,
             }}
           >
-            <Animated.View
-              className="!w-full flex-1 items-center justify-center"
+            <View
+              className="flex-1 flex-row items-center"
               style={{
                 backgroundColor: bgColor,
-                borderRadius,
+                borderRadius: calculatedRadius,
               }}
             >
               {content}
-            </Animated.View>
+            </View>
           </LinearGradient>
-        </Animated.View>
-      </Pressable>
-    );
-  }
+        </WrapperWithShadow>
+      );
+    }
+    return <WrapperWithShadow pressed={pressed}>{content}</WrapperWithShadow>;
+  };
 
   return (
     <Pressable
@@ -126,34 +217,11 @@ export const Button = ({
       onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
-      className={cn(fullWidth && '!w-full')}
+      className={cn(fullWidth && 'w-full')}
     >
-      {({ pressed }) => {
-        const Wrapper = pressed ? SunkenWrapper : RaisedWrapper;
-
-        return (
-          <Animated.View style={{ transform: [{ scale }], ...disabledStyle }}>
-            <Wrapper
-              width={width}
-              height={height}
-              borderRadius={borderRadius}
-              theme={isDanger ? 'dark' : theme}
-              level={1}
-              className={cn(
-                isDanger
-                  ? '!bg-[#FF3B30CC]'
-                  : theme === 'light'
-                    ? '!bg-light-background'
-                    : '!bg-dark-background',
-                fullWidth && '!w-full',
-                className,
-              )}
-            >
-              {content}
-            </Wrapper>
-          </Animated.View>
-        );
-      }}
+      {({ pressed }) => (
+        <Animated.View style={{ transform: [{ scale }] }}>{renderButton(pressed)}</Animated.View>
+      )}
     </Pressable>
   );
 };

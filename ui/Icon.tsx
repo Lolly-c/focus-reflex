@@ -9,6 +9,7 @@ import Hand from '../assets/icons/hand-icon.svg';
 import Star from '../assets/icons/star-icon.svg';
 import Document from '../assets/icons/doc-icon.svg';
 import ChevronRight from '../assets/icons/chevron-right-icon.svg';
+import Statistics from '../assets/icons/statistics-icon.svg';
 
 const icons = {
   User,
@@ -19,6 +20,7 @@ const icons = {
   Star,
   Document,
   ChevronRight,
+  Statistics,
 };
 
 export type IconName = keyof typeof icons;
