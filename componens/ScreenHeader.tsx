@@ -42,19 +42,16 @@ export const ScreenHeader = ({
   );
 
   return (
-    <View className="my-20 w-full">
+    <View className="w-full px-4" style={{ marginVertical: 80 }}>
       <View className="flex-row items-center justify-between px-5">
-        {/* Ліва кнопка */}
         {showLeftButton ? (
           renderButton(leftIconName, onLeftPress ?? (() => router.push('/')))
         ) : (
           <View style={{ width: 60 }} />
         )}
 
-        {/* Заголовок */}
         <Text className="text-center text-3xl font-bold text-black dark:text-white">{title}</Text>
 
-        {/* Права кнопка */}
         {showRightButton && rightIconName && onRightPress ? (
           renderButton(rightIconName, onRightPress)
         ) : (

@@ -1,13 +1,15 @@
-import { View } from 'react-native';
+import React from 'react';
+import { View, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Icon } from '@/ui';
 
 type AvatarProps = {
   theme?: 'light' | 'dark';
+  imageUrl?: string | null;
 };
 
-export const Avatar = ({ theme }: AvatarProps) => {
+export const Avatar = ({ theme, imageUrl }: AvatarProps) => {
   const isDark = theme === 'dark';
 
   return (
@@ -56,9 +58,18 @@ export const Avatar = ({ theme }: AvatarProps) => {
           backgroundColor: 'transparent',
           width: 214,
           height: 214,
+          overflow: 'hidden',
         }}
       >
-        <Icon name="User" size={80} color="#2FB8FF" style={{ zIndex: 23 }} />
+        {imageUrl ? (
+          <Image
+            source={{ uri: imageUrl }}
+            style={{ width: 214, height: 214, borderRadius: 500 }}
+            resizeMode="cover"
+          />
+        ) : (
+          <Icon name="User" size={80} color="#2FB8FF" style={{ zIndex: 23 }} />
+        )}
       </View>
     </View>
   );
