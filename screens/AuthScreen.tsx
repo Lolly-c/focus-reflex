@@ -81,6 +81,7 @@ export const AuthScreen = () => {
             className="mt-10"
             onPress={handleSubmit(onSubmit)}
             fullWidth
+            classNameText="!text-2xl"
           />
         </View>
       ) : (
@@ -131,7 +132,13 @@ export const AuthScreen = () => {
             </TouchableOpacity>
           </View>
 
-          <Button text="Log In" className="mt-10" onPress={handleSubmit(onSubmit)} fullWidth />
+          <Button
+            text="Log In"
+            className="mt-10"
+            onPress={handleSubmit(onSubmit)}
+            fullWidth
+            classNameText="!text-2xl"
+          />
         </View>
       )}
 

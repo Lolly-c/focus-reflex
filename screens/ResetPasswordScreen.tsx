@@ -8,7 +8,7 @@ import * as z from 'zod';
 import { ScreenHeader } from '@/componens';
 
 const resetPasswordSchema = z.object({
-  email: z.string().email('Invalid email'),
+  email: z.string().email({ message: 'Invalid email' }),
 });
 
 export const ResetPasswordScreen = () => {
@@ -19,6 +19,7 @@ export const ResetPasswordScreen = () => {
     control,
     handleSubmit,
     formState: { errors },
+    clearErrors,
   } = useForm({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { email: '' },
@@ -36,7 +37,6 @@ export const ResetPasswordScreen = () => {
         <Text className=" text-center text-2xl font-bold text-warning-400">
           Enter your email — we’ll send a reset code
         </Text>
-
         <Controller
           name="email"
           control={control}
@@ -46,7 +46,10 @@ export const ResetPasswordScreen = () => {
               className="mt-10"
               theme={theme}
               value={value}
-              onChangeText={onChange}
+              onChangeText={(text) => {
+                clearErrors('email');
+                onChange(text);
+              }}
               error={errors.email?.message}
             />
           )}
@@ -57,6 +60,7 @@ export const ResetPasswordScreen = () => {
           className="mt-10"
           onPress={handleSubmit(onSubmit)}
           fullWidth
+          classNameText="!text-2xl"
         />
       </View>
     </GradientScreenWrapper>

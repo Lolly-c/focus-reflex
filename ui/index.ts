@@ -3,3 +3,4 @@ export * from './Wrappers';
 export * from './Icon';
 export * from './Input';
 export * from './ToggleSwitch';
+export * from './InputCode';
