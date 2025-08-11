@@ -8,7 +8,7 @@ type InputProps = TextInputProps & {
   startElement?: React.ReactNode;
   endElement?: React.ReactNode;
   theme?: 'light' | 'dark';
-  error?: string; // новий проп
+  error?: string;
 };
 
 export const Input = ({
@@ -38,11 +38,7 @@ export const Input = ({
         height={62}
         borderRadius={40}
         theme={theme}
-        className={cn(
-          'w-full',
-          error && 'border border-error-500', // підсвітка рамки при помилці
-          className,
-        )}
+        className={cn('w-full', error && 'border border-error-500', className)}
       >
         <View className="w-full flex-row items-center px-4">
           {startElement && <View className="mr-3">{startElement}</View>}
