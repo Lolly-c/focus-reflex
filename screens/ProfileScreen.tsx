@@ -5,9 +5,11 @@ import { getProfile } from '@/api/services/profile';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper } from '@/ui';
 import { ScreenHeader, Avatar } from '@/componens';
+import { useAuth } from '@/context/AuthProvider';
 
 export const ProfileScreen = () => {
   const { theme } = useThemeSwitcher();
+  const { logout } = useAuth();
 
   const { data, error, isLoading, refetch, isError } = useQuery({
     queryKey: ['profile'],
@@ -62,16 +64,17 @@ export const ProfileScreen = () => {
         />
       </View>
 
-      <View className="mb-8 px-10">
+      <View className="mb-8 flex-row items-center gap-2 px-10">
         <Text className="text-center text-xl font-bold text-light-gray-500 dark:text-white">
-          Date Joined: <Text className="text-primary-500">{dateJoined}</Text>
+          Date Joined:
         </Text>
+        <Text className="text-primary-500">{dateJoined}</Text>
       </View>
 
       <View className="w-full px-10">
         <Button
           text="Manage Subscription"
-          onPress={() => refetch()}
+          onPress={() => logout()}
           variant="warning"
           theme={theme}
           fullWidth

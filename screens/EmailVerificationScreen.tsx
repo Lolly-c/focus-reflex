@@ -1,4 +1,5 @@
-import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   View,
   Text,
@@ -7,13 +8,13 @@ import {
   Keyboard,
   KeyboardAvoidingView,
 } from 'react-native';
-import { useThemeSwitcher } from '@/context/ThemeContext';
-import { Button, GradientScreenWrapper, Icon, InputCode } from '@/ui';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+
+import { useThemeSwitcher } from '@/context/ThemeContext';
+import { Button, GradientScreenWrapper, Icon, InputCode } from '@/ui';
 import { ScreenHeader } from '@/componens';
-import { useEffect, useState } from 'react';
 
 const verificationSchema = z.object({
   code: z.string().min(4, 'Code must be 4 digits').max(4, 'Code must be 4 digits'),
@@ -22,6 +23,8 @@ const verificationSchema = z.object({
 export const EmailVerificationScreen = () => {
   const { theme } = useThemeSwitcher();
   const router = useRouter();
+
+  const { email } = useLocalSearchParams<{ email?: string }>();
 
   const [timer, setTimer] = useState(30);
 
@@ -38,6 +41,7 @@ export const EmailVerificationScreen = () => {
 
   const onSubmit = (data: any) => {
     console.log('Entered code', data.code);
+    router.push('/auth/create-password');
     setError('code', { message: 'Invalid code' });
   };
 
@@ -62,7 +66,7 @@ export const EmailVerificationScreen = () => {
           <View className="flex h-screen w-screen justify-between gap-20 px-8">
             <View className="mt-10 flex-1">
               <Text className="mb-10 text-center text-2xl font-bold text-warning-400">
-                We sent a code to youremail@example.com
+                We sent a code to {email}
               </Text>
               <Controller
                 name="code"
@@ -97,16 +101,14 @@ export const EmailVerificationScreen = () => {
                     <Text className="text-xl font-bold text-light-gray-500 dark:text-white">
                       Resend code
                     </Text>
-                    <Text className="text-xl font-bold text-light-gray-500 dark:text-primary-500">
+                    <Text className="text-xl font-bold  text-primary-500">
                       ({timer < 10 ? `00:0${timer}` : `00:${timer}`})
                     </Text>
                   </View>
                 ) : (
                   <TouchableOpacity onPress={handleResend} className="flex-row items-center gap-2">
                     <Icon name="Refresh" size={24} />
-                    <Text className="text-xl font-bold text-light-gray-500 dark:text-primary-500">
-                      Resend code
-                    </Text>
+                    <Text className="text-xl font-bold  text-primary-500">Resend code</Text>
                   </TouchableOpacity>
                 )}
               </View>

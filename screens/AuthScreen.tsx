@@ -1,5 +1,10 @@
 import { useRouter } from 'expo-router';
+import { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import {
   Button,
@@ -11,10 +16,7 @@ import {
   RaisedWrapper,
   SunkenWrapper,
 } from '@/ui';
-import { useState, useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import { useAuth } from '@/context/AuthProvider';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email'),
@@ -26,6 +28,8 @@ const signUpSchema = z.object({
 });
 
 export const AuthScreen = () => {
+  const { login } = useAuth();
+
   const [isShowPassword, setIsShowPassword] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
 
@@ -49,14 +53,29 @@ export const AuthScreen = () => {
   }, [isSignUp, reset]);
 
   const onSubmit = (data: any) => {
-    console.log('Form data', data);
+    if (!isSignUp) {
+      login(data.email);
+
+      router.push({
+        pathname: '/',
+      });
+      return;
+    }
+    if (isSignUp) {
+      router.push({
+        pathname: '/auth/email-verification',
+        params: { email: data.email },
+      });
+    }
   };
 
   return (
     <GradientScreenWrapper theme={theme}>
       {isSignUp ? (
         <View className="w-full px-8 pt-28">
-          <Text className="text-center text-3xl font-bold text-white">Create an account</Text>
+          <Text className="text-center text-3xl font-bold text-dark-gray-500 dark:text-white">
+            Create an account
+          </Text>
           <Text className="pt-10 text-center text-3xl font-bold text-warning-400">
             We’ll send a verification code to your email
           </Text>
@@ -86,7 +105,9 @@ export const AuthScreen = () => {
         </View>
       ) : (
         <View className="w-full px-8 pt-28">
-          <Text className="text-center text-3xl font-bold text-white">Log In</Text>
+          <Text className="text-center text-3xl font-bold text-dark-gray-500 dark:text-white ">
+            Log In
+          </Text>
 
           <Controller
             name="email"
@@ -163,14 +184,18 @@ export const AuthScreen = () => {
 
         {isSignUp ? (
           <View className="mt-10 flex-row items-center justify-center gap-3">
-            <Text className="text-xl font-bold text-white">Already have an account?</Text>
+            <Text className="text-xl font-bold text-dark-gray-500 dark:text-white">
+              Already have an account?
+            </Text>
             <TouchableOpacity onPress={() => setIsSignUp(false)}>
               <Text className="text-xl font-bold text-primary-500">Log In</Text>
             </TouchableOpacity>
           </View>
         ) : (
           <View className="mt-10 flex-row items-center justify-center gap-3">
-            <Text className="text-xl font-bold text-white">Don't have an account?</Text>
+            <Text className="text-xl font-bold text-dark-gray-500 dark:text-white">
+              Don't have an account?
+            </Text>
             <TouchableOpacity onPress={() => setIsSignUp(true)}>
               <Text className="text-xl font-bold text-primary-500">Sign Up</Text>
             </TouchableOpacity>

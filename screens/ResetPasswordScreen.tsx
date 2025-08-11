@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import { View, Text } from 'react-native';
-import { useThemeSwitcher } from '@/context/ThemeContext';
-import { Button, GradientScreenWrapper, Input } from '@/ui';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+
+import { useThemeSwitcher } from '@/context/ThemeContext';
+import { Button, GradientScreenWrapper, Input } from '@/ui';
 import { ScreenHeader } from '@/componens';
 
 const resetPasswordSchema = z.object({
@@ -26,8 +27,10 @@ export const ResetPasswordScreen = () => {
   });
 
   const onSubmit = (data: any) => {
-    console.log('Reset password email', data);
-    router.push('/auth/email-verification');
+    router.push({
+      pathname: '/auth/email-verification',
+      params: { email: data.email },
+    });
   };
 
   return (
