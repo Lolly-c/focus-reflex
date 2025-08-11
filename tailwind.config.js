@@ -95,6 +95,7 @@ module.exports = {
             secondary: '#A3A8B3',
             tertiary: '#7F8493',
             disabled: '#5A6278',
+            link: '#6A707C',
           },
           border: {
             light: 'rgba(255, 255, 255, 0.1)',
