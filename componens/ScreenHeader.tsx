@@ -2,6 +2,7 @@ import { View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { Icon, IconButton, IconName, RaisedWrapper, SunkenWrapper } from '@/ui';
+import { cn } from '@/utils/classnames';
 
 type ScreenHeaderProps = {
   title: string;
@@ -12,6 +13,7 @@ type ScreenHeaderProps = {
   showRightButton?: boolean;
   rightIconName?: IconName;
   onRightPress?: () => void;
+  className?: string;
 };
 
 export const ScreenHeader = ({
@@ -23,6 +25,7 @@ export const ScreenHeader = ({
   showRightButton = false,
   rightIconName,
   onRightPress,
+  className,
 }: ScreenHeaderProps) => {
   const router = useRouter();
 
@@ -42,15 +45,17 @@ export const ScreenHeader = ({
   );
 
   return (
-    <View className="w-full px-4" style={{ marginVertical: 80 }}>
+    <View style={{ marginVertical: 80 }} className={cn('w-full px-4', className)}>
       <View className="flex-row items-center justify-between px-5">
         {showLeftButton ? (
-          renderButton(leftIconName, onLeftPress ?? (() => router.push('/')))
+          renderButton(leftIconName, onLeftPress ?? (() => router.back()))
         ) : (
           <View style={{ width: 60 }} />
         )}
 
-        <Text className="text-center text-3xl font-bold text-black dark:text-white">{title}</Text>
+        <Text className="text-center text-3xl font-bold text-dark-gray-500 dark:text-white">
+          {title}
+        </Text>
 
         {showRightButton && rightIconName && onRightPress ? (
           renderButton(rightIconName, onRightPress)

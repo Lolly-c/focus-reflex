@@ -10,6 +10,13 @@ import Star from '../assets/icons/star-icon.svg';
 import Document from '../assets/icons/doc-icon.svg';
 import ChevronRight from '../assets/icons/chevron-right-icon.svg';
 import Statistics from '../assets/icons/statistics-icon.svg';
+import EyeClose from '../assets/icons/eye-close-icon.svg';
+import Eye from '../assets/icons/eye-icon.svg';
+import Apple from '../assets/icons/apple-icon.svg';
+import Google from '../assets/icons/google-icon.svg';
+import Facebook from '../assets/icons/facebook-icon.svg';
+import Refresh from '../assets/icons/refresh-icon.svg';
+import SuccessMark from '../assets/icons/success-mark.svg';
 
 const icons = {
   User,
@@ -21,6 +28,13 @@ const icons = {
   Document,
   ChevronRight,
   Statistics,
+  EyeClose,
+  Eye,
+  Apple,
+  Google,
+  Facebook,
+  Refresh,
+  SuccessMark,
 };
 
 export type IconName = keyof typeof icons;
@@ -31,7 +45,7 @@ type IconProps = {
   color?: string;
 } & ViewProps;
 
-export const Icon = ({ name, size = 24, color = 'black', style, ...rest }: IconProps) => {
+export const Icon = ({ name, size = 24, color, style, ...rest }: IconProps) => {
   const SvgIcon = icons[name];
   if (!SvgIcon) return null;
 

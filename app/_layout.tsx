@@ -1,10 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 
 import { ThemeProvider } from '@/context/ThemeContext';
+import { AuthProvider, useAuth } from '@/context/AuthProvider';
 import { queryClient } from '@/api/queryClient';
 import './../global.css';
 
@@ -15,6 +16,25 @@ SplashScreen.setOptions({
 
 SplashScreen.preventAutoHideAsync();
 
+function AppNavigator() {
+  const { userToken, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading) {
+      if (userToken) {
+        router.replace('/');
+      } else {
+        router.replace('/auth');
+      }
+    }
+  }, [loading, userToken]);
+
+  if (loading) return null;
+
+  return <Stack screenOptions={{ headerShown: false }} />;
+}
+
 export default function Layout() {
   const [loaded] = useFonts({});
 
@@ -24,14 +44,14 @@ export default function Layout() {
     }
   }, [loaded]);
 
-  if (!loaded) {
-    return null;
-  }
+  if (!loaded) return null;
 
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <Stack screenOptions={{ headerShown: false }} />
+        <AuthProvider>
+          <AppNavigator />
+        </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );
