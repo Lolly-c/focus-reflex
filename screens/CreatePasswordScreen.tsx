@@ -7,7 +7,7 @@ import * as z from 'zod';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper, Icon, Input } from '@/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ScreenHeader } from '@/componens';
+import { ScreenHeader } from '@/components';
 
 const createPasswordSchema = z
   .object({

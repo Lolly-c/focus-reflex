@@ -3,10 +3,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
-import { SettingsItem } from '@/componens/SettingsItem';
+import { SettingsItem } from '@/components/SettingsItem';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { GradientScreenWrapper } from '@/ui';
-import { ScreenHeader } from '@/componens';
+import { ScreenHeader } from '@/components';
 
 export const SettingsScreen = () => {
   const { theme } = useThemeSwitcher();
