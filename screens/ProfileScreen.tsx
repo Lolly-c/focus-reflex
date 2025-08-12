@@ -1,5 +1,5 @@
-import React, { useCallback, useRef } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useRef } from 'react';
+import { Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -29,10 +29,6 @@ export const ProfileScreen = () => {
         day: 'numeric',
       })
     : '...';
-
-  const handleSheetChanges = useCallback((index: number) => {
-    console.log('handleSheetChanges', index);
-  }, []);
 
   if (isLoading) {
     return (

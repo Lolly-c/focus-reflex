@@ -1,5 +1,5 @@
 import React, { PropsWithChildren, useRef } from 'react';
-import { Pressable, Animated, Text, ViewStyle } from 'react-native';
+import { Pressable, Animated, ViewStyle } from 'react-native';
 
 import { RaisedWrapper, SunkenWrapper } from '@/ui';
 import { useThemeSwitcher } from '@/context/ThemeContext';

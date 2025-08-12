@@ -5,7 +5,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import BottomSheet from '@gorhom/bottom-sheet';
 
 import { useThemeSwitcher } from '@/context/ThemeContext';
-import { useAuth } from '@/context/AuthProvider';
 import { GradientScreenWrapper, Icon, ShadowPressable } from '@/ui';
 import { ScreenHeader, StatisticModal, ThemeSwitch } from '@/components';
 import GlassModal from '@/ui/GlassModal';
