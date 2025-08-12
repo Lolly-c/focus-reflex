@@ -14,6 +14,15 @@ export const HomeScreen = () => {
   const router = useRouter();
   const bottomSheetRef = useRef<BottomSheet>(null);
 
+  const toggleBottomSheet = () => {
+    if (bottomSheetRef.current?.expand) {
+      bottomSheetRef.current?.snapToIndex(0);
+    }
+    if (bottomSheetRef.current?.close) {
+      bottomSheetRef.current.close();
+    }
+  };
+
   return (
     <GestureHandlerRootView>
       <GradientScreenWrapper theme={theme}>
@@ -30,10 +39,7 @@ export const HomeScreen = () => {
 
         <View className="flex-row flex-wrap px-10 pt-8">
           <View className="w-1/2 p-3">
-            <ShadowPressable
-              className="!h-64"
-              onPress={() => bottomSheetRef.current?.snapToIndex(0)}
-            >
+            <ShadowPressable className="!h-64" onPress={toggleBottomSheet}>
               <View className="h-full items-center justify-between gap-4">
                 <View className="items-center gap-4">
                   <Icon name="Flash" size={48} color={'#2FB8FF'} />
