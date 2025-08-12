@@ -14,7 +14,7 @@ import * as z from 'zod';
 
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper, Icon, InputCode } from '@/ui';
-import { ScreenHeader } from '@/componens';
+import { ScreenHeader } from '@/components';
 
 const verificationSchema = z.object({
   code: z.string().min(4, 'Code must be 4 digits').max(4, 'Code must be 4 digits'),

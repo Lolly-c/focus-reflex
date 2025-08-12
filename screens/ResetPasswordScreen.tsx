@@ -6,7 +6,7 @@ import * as z from 'zod';
 
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper, Input } from '@/ui';
-import { ScreenHeader } from '@/componens';
+import { ScreenHeader } from '@/components';
 
 const resetPasswordSchema = z.object({
   email: z.string().email({ message: 'Invalid email' }),

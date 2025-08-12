@@ -17,6 +17,8 @@ import Google from '../assets/icons/google-icon.svg';
 import Facebook from '../assets/icons/facebook-icon.svg';
 import Refresh from '../assets/icons/refresh-icon.svg';
 import SuccessMark from '../assets/icons/success-mark.svg';
+import Flash from '../assets/icons/flash-icon.svg';
+import Cube from '../assets/icons/cube-icon.svg';
 
 const icons = {
   User,
@@ -35,6 +37,8 @@ const icons = {
   Facebook,
   Refresh,
   SuccessMark,
+  Flash,
+  Cube,
 };
 
 export type IconName = keyof typeof icons;
