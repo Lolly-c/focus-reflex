@@ -1,18 +1,17 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import BottomSheet from '@gorhom/bottom-sheet';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { getProfile } from '@/api/services/profile';
 import { useThemeSwitcher } from '@/context/ThemeContext';
-import { Button, GradientScreenWrapper } from '@/ui';
+import { Button, GradientScreenWrapper, GlassModal } from '@/ui';
 import { ScreenHeader, Avatar, StatisticModal } from '@/components';
 import { useAuth } from '@/context/AuthProvider';
-import GlassModal from '@/ui/GlassModal';
 
 export const ProfileScreen = () => {
   const bottomSheetRef = useRef<BottomSheet>(null);
+  const [isOpenModal, setIsOpenModal] = useState(false);
 
   const { theme } = useThemeSwitcher();
   const { logout } = useAuth();
@@ -41,8 +40,19 @@ export const ProfileScreen = () => {
     );
   }
 
+  const toggleBottomSheet = () => {
+    setIsOpenModal(true);
+
+    if (bottomSheetRef.current?.expand) {
+      bottomSheetRef.current?.snapToIndex(0);
+    }
+    if (bottomSheetRef.current?.close) {
+      bottomSheetRef.current.close();
+    }
+  };
+
   return (
-    <GestureHandlerRootView>
+    <>
       <GradientScreenWrapper theme={theme}>
         <ScreenHeader title="Profile" theme={theme} />
         <View className="mb-6 items-center justify-center">
@@ -58,7 +68,7 @@ export const ProfileScreen = () => {
         <View className="mb-28 w-full px-10">
           <Button
             text="Statistics"
-            onPress={() => bottomSheetRef.current?.snapToIndex(0)}
+            onPress={toggleBottomSheet}
             variant="secondary"
             theme={theme}
             iconStart="Statistics"
@@ -89,7 +99,13 @@ export const ProfileScreen = () => {
           />
         </View>
       </GradientScreenWrapper>
-      <GlassModal ref={bottomSheetRef} snapPoints={['40%', '70%']} openIndex={1} isOpen={false}>
+      <GlassModal
+        ref={bottomSheetRef}
+        snapPoints={['40%', '70%']}
+        openIndex={1}
+        isOpen={isOpenModal}
+        onClose={() => setIsOpenModal(false)}
+      >
         <StatisticModal
           normalHighScore={45}
           normalAverage={150}
@@ -97,6 +113,6 @@ export const ProfileScreen = () => {
           hardAverage={150}
         />
       </GlassModal>
-    </GestureHandlerRootView>
+    </>
   );
 };
