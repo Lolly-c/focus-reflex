@@ -19,6 +19,8 @@ import Refresh from '../assets/icons/refresh-icon.svg';
 import SuccessMark from '../assets/icons/success-mark.svg';
 import Flash from '../assets/icons/flash-icon.svg';
 import Cube from '../assets/icons/cube-icon.svg';
+import ChevronDown from '../assets/icons/chevron-down-icon.svg';
+import ChevronUp from '../assets/icons/chevron-up-icon.svg';
 
 const icons = {
   User,
@@ -39,6 +41,8 @@ const icons = {
   SuccessMark,
   Flash,
   Cube,
+  ChevronDown,
+  ChevronUp,
 };
 
 export type IconName = keyof typeof icons;

@@ -48,7 +48,7 @@ export const StatisticModal = ({
       />
 
       <View className="flex w-full flex-col items-center space-y-2">
-        <Text className="py-10 text-2xl font-bold text-error-500">Normal Mode</Text>
+        <Text className="py-10 text-2xl font-bold text-error-500">Hard Mode</Text>
         <Text className="text-xl font-semibold text-white">High Score:</Text>
         <Text className="text-primary-500" style={styles.textResult}>
           {hardHighScore}

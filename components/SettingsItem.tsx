@@ -13,9 +13,7 @@ export const SettingsItem = ({ icon, label, onPress }: SettingsItemProps) => {
     <Pressable onPress={onPress}>
       {({ pressed }) => {
         return (
-          <View
-            className={cn('w-full flex-row items-center justify-between rounded-2xl px-10 py-4')}
-          >
+          <View className={cn('w-full flex-row items-center justify-between rounded-2xl px-10 ')}>
             <View className="mr-3 flex-row items-center">
               <Icon name={icon} size={24} color={'#2FB8FF'} />
               <Text

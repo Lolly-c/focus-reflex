@@ -2,12 +2,14 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { Stack, useRouter } from 'expo-router';
+import { PortalProvider } from '@gorhom/portal';
 import { useEffect } from 'react';
 
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AuthProvider, useAuth } from '@/context/AuthProvider';
 import { queryClient } from '@/api/queryClient';
 import './../global.css';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 SplashScreen.setOptions({
   duration: 1000,
@@ -47,12 +49,16 @@ export default function Layout() {
   if (!loaded) return null;
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <AuthProvider>
-          <AppNavigator />
-        </AuthProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView>
+      <PortalProvider>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider>
+            <AuthProvider>
+              <AppNavigator />
+            </AuthProvider>
+          </ThemeProvider>
+        </QueryClientProvider>
+      </PortalProvider>
+    </GestureHandlerRootView>
   );
 }
