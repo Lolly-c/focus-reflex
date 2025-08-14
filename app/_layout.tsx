@@ -19,18 +19,18 @@ SplashScreen.setOptions({
 SplashScreen.preventAutoHideAsync();
 
 function AppNavigator() {
-  const { userToken, loading } = useAuth();
+  const { accessToken, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (!loading) {
-      if (userToken) {
+      if (accessToken) {
         router.replace('/');
       } else {
         router.replace('/auth');
       }
     }
-  }, [loading, userToken]);
+  }, [loading, accessToken]);
 
   if (loading) return null;
 

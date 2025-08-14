@@ -16,7 +16,7 @@ import {
   RaisedWrapper,
   SunkenWrapper,
 } from '@/ui';
-import { useAuth } from '@/context/AuthProvider';
+import { useLogin, useRegister } from '@/hooks/useAuthActions';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email'),
@@ -28,7 +28,8 @@ const signUpSchema = z.object({
 });
 
 export const AuthScreen = () => {
-  const { login } = useAuth();
+  const { mutate, isPending } = useLogin();
+  const { mutate: registerMutate, isPending: registerLoading } = useRegister();
 
   const [isShowPassword, setIsShowPassword] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
@@ -43,6 +44,7 @@ export const AuthScreen = () => {
     handleSubmit,
     reset,
     formState: { errors },
+    setError,
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: isSignUp ? { email: '' } : { email: '', password: '' },
@@ -52,21 +54,35 @@ export const AuthScreen = () => {
     reset(isSignUp ? { email: '' } : { email: '', password: '' });
   }, [isSignUp, reset]);
 
-  const onSubmit = (data: any) => {
+  const onSubmit = ({ email, password }: any) => {
     if (!isSignUp) {
-      login(data.email);
-
-      router.push({
-        pathname: '/',
-      });
+      mutate(
+        { email, password },
+        {
+          onSuccess: () => {
+            router.push({ pathname: '/' });
+          },
+          onError: () => {
+            setError('password', { message: 'Invalid email or password' });
+            setError('email', { message: 'Invalid email or password' });
+          },
+        },
+      );
       return;
     }
-    if (isSignUp) {
-      router.push({
-        pathname: '/auth/email-verification',
-        params: { email: data.email },
-      });
-    }
+
+    registerMutate(email, {
+      onSuccess: (data) => {
+        router.push({
+          pathname: '/auth/email-verification',
+          params: { email, id: data?.user?.id },
+        });
+      },
+
+      onError: () => {
+        setError('email', { message: 'Email already exists' });
+      },
+    });
   };
 
   return (
@@ -101,6 +117,8 @@ export const AuthScreen = () => {
             onPress={handleSubmit(onSubmit)}
             fullWidth
             classNameText="!text-2xl"
+            loading={registerLoading}
+            disabled={registerLoading}
           />
         </View>
       ) : (
@@ -147,7 +165,7 @@ export const AuthScreen = () => {
 
           <View className="flex-row items-center justify-end">
             <TouchableOpacity onPress={() => router.push('/auth/reset-password')}>
-              <Text className="text-dark-text-link w-full p-1 text-end text-sm font-medium">
+              <Text className="w-full p-1 text-end text-sm font-medium text-dark-text-link">
                 Forgot Password?
               </Text>
             </TouchableOpacity>
@@ -159,6 +177,8 @@ export const AuthScreen = () => {
             onPress={handleSubmit(onSubmit)}
             fullWidth
             classNameText="!text-2xl"
+            loading={isPending}
+            disabled={isPending}
           />
         </View>
       )}

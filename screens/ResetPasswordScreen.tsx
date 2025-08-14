@@ -7,6 +7,7 @@ import * as z from 'zod';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper, Input } from '@/ui';
 import { ScreenHeader } from '@/components';
+import { useForgotPassword } from '@/hooks/useAuthActions';
 
 const resetPasswordSchema = z.object({
   email: z.string().email({ message: 'Invalid email' }),
@@ -16,20 +17,30 @@ export const ResetPasswordScreen = () => {
   const { theme } = useThemeSwitcher();
   const router = useRouter();
 
+  const { mutate: forgotPassword, isPending } = useForgotPassword();
+
   const {
     control,
     handleSubmit,
     formState: { errors },
     clearErrors,
+    setError,
   } = useForm({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { email: '' },
   });
 
-  const onSubmit = (data: any) => {
-    router.push({
-      pathname: '/auth/email-verification',
-      params: { email: data.email },
+  const onSubmit = ({ email }: any) => {
+    forgotPassword(email, {
+      onSuccess: (data) => {
+        router.push({
+          pathname: '/auth/email-verification',
+          params: { email: email, isResetPassword: 'true' },
+        });
+      },
+      onError: (error) => {
+        console.log('%c jordan error', 'color: lime;', error);
+      },
     });
   };
 
@@ -64,6 +75,8 @@ export const ResetPasswordScreen = () => {
           onPress={handleSubmit(onSubmit)}
           fullWidth
           classNameText="!text-2xl"
+          loading={isPending}
+          disabled={isPending}
         />
       </View>
     </GradientScreenWrapper>

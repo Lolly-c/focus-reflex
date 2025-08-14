@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import * as z from 'zod';
@@ -8,6 +8,7 @@ import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper, Icon, Input } from '@/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ScreenHeader } from '@/components';
+import { useCreatePassword, useResetPassword } from '@/hooks/useAuthActions';
 
 const createPasswordSchema = z
   .object({
@@ -26,18 +27,50 @@ export const CreatePasswordScreen = () => {
   const { theme } = useThemeSwitcher();
   const router = useRouter();
 
+  const { email, isResetPassword } = useLocalSearchParams<{
+    email?: string;
+    isResetPassword?: string;
+  }>();
+
+  const { mutate: createPassword, isPending: isLoadingCreatePassword } = useCreatePassword();
+  const { mutate: resetPassword, isPending: isLoadingResetPassword } = useResetPassword();
+
   const {
     control,
     handleSubmit,
     formState: { errors },
     clearErrors,
+    setError,
   } = useForm({
     resolver: zodResolver(createPasswordSchema),
     defaultValues: { password: '', confirmPassword: '' },
   });
 
   const onSubmit = (data: any) => {
-    setIsSuccess(true);
+    if (isResetPassword === 'true' && email) {
+      resetPassword(
+        { email, password: data.password, confirmPassword: data.confirmPassword },
+        {
+          onSuccess: () => {
+            setIsSuccess(true);
+          },
+          onError: () => {
+            setError('password', { message: 'Something went wrong try again later' });
+          },
+        },
+      );
+      return;
+    }
+    if (email) {
+      createPassword(
+        { email, password: data.password, confirmPassword: data.confirmPassword },
+        {
+          onSuccess: () => {
+            setIsSuccess(true);
+          },
+        },
+      );
+    }
   };
 
   return (
@@ -69,7 +102,7 @@ export const CreatePasswordScreen = () => {
             render={({ field: { onChange, value } }) => (
               <Input
                 placeholder="New Password"
-                secureTextEntry={isShowPassword}
+                secureTextEntry={!isShowPassword}
                 className="mt-10"
                 theme={theme}
                 value={value}
@@ -93,7 +126,7 @@ export const CreatePasswordScreen = () => {
             render={({ field: { onChange, value } }) => (
               <Input
                 placeholder="Confirm Password"
-                secureTextEntry={isShowPassword}
+                secureTextEntry={!isShowPassword}
                 className="mt-6"
                 theme={theme}
                 value={value}
@@ -117,6 +150,8 @@ export const CreatePasswordScreen = () => {
             onPress={handleSubmit(onSubmit)}
             fullWidth
             classNameText="!text-2xl"
+            loading={isLoadingCreatePassword || isLoadingResetPassword}
+            disabled={isLoadingCreatePassword || isLoadingResetPassword}
           />
         </View>
       )}

@@ -4,11 +4,13 @@ import { View } from 'react-native';
 
 import { SettingsItem } from '@/components/SettingsItem';
 import { useThemeSwitcher } from '@/context/ThemeContext';
-import { GradientScreenWrapper } from '@/ui';
+import { Button, GradientScreenWrapper } from '@/ui';
 import { ScreenHeader } from '@/components';
+import { useAuth } from '@/context/AuthProvider';
 
 export const SettingsScreen = () => {
   const { theme } = useThemeSwitcher();
+  const { logout } = useAuth();
 
   return (
     <GradientScreenWrapper theme={theme}>
@@ -58,6 +60,17 @@ export const SettingsScreen = () => {
             </View>
           </View>
         </LinearGradient>
+
+        <View className="w-full py-10">
+          <Button
+            text="Logout"
+            onPress={logout}
+            variant="warning"
+            theme={theme}
+            fullWidth
+            fontSize={24}
+          />
+        </View>
       </View>
     </GradientScreenWrapper>
   );

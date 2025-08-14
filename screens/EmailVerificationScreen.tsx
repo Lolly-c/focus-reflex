@@ -15,18 +15,34 @@ import * as z from 'zod';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper, Icon, InputCode } from '@/ui';
 import { ScreenHeader } from '@/components';
+import {
+  useForgotPassword,
+  useResendVerificationCode,
+  useVerifyEmail,
+  useVerifyResetEmail,
+} from '@/hooks/useAuthActions';
 
 const verificationSchema = z.object({
-  code: z.string().min(4, 'Code must be 4 digits').max(4, 'Code must be 4 digits'),
+  code: z.string().min(6, 'Code must be 6 digits').max(6, 'Code must be 4 digits'),
 });
 
 export const EmailVerificationScreen = () => {
   const { theme } = useThemeSwitcher();
   const router = useRouter();
 
-  const { email } = useLocalSearchParams<{ email?: string }>();
+  const { mutate: verifyEmail, isPending: isLoadingVerify } = useVerifyEmail();
+  const { mutate: resendVerificationCode, isPending: isLoadingResend } =
+    useResendVerificationCode();
 
-  const [timer, setTimer] = useState(30);
+  const { mutate: verifyResetEmailCode, isPending: isLoadingReset } = useVerifyResetEmail();
+  const { mutate: forgotPassword, isPending: isLoadingResetPassword } = useForgotPassword();
+
+  const { email, isResetPassword } = useLocalSearchParams<{
+    email?: string;
+    isResetPassword?: string;
+  }>();
+
+  const [timer, setTimer] = useState(60);
 
   const {
     control,
@@ -34,15 +50,57 @@ export const EmailVerificationScreen = () => {
     formState: { errors },
     clearErrors,
     setError,
+    reset,
   } = useForm({
     resolver: zodResolver(verificationSchema),
     defaultValues: { code: '' },
   });
 
-  const onSubmit = (data: any) => {
-    console.log('Entered code', data.code);
-    router.push('/auth/create-password');
-    setError('code', { message: 'Invalid code' });
+  const sendVerificationEmailCode = (code: number) => {
+    if (email) {
+      verifyEmail(
+        { email, code },
+        {
+          onSuccess: () => {
+            router.push({
+              pathname: '/auth/create-password',
+              params: { email },
+            });
+          },
+          onError: () => {
+            setError('code', { message: 'Invalid code or code has expired' });
+          },
+        },
+      );
+    }
+  };
+
+  const sendRestPasswordCode = (code: number) => {
+    if (email) {
+      verifyResetEmailCode(
+        { email, code },
+        {
+          onSuccess: () => {
+            router.push({
+              pathname: '/auth/create-password',
+              params: { email, isResetPassword: 'true' },
+            });
+          },
+          onError: () => {
+            setError('code', { message: 'Invalid code or code has expired' });
+          },
+        },
+      );
+    }
+  };
+
+  const onSubmit = ({ code }: any) => {
+    if (isResetPassword === 'true') {
+      sendRestPasswordCode(code);
+      return;
+    }
+
+    sendVerificationEmailCode(code);
   };
 
   useEffect(() => {
@@ -55,14 +113,29 @@ export const EmailVerificationScreen = () => {
   }, [timer]);
 
   const handleResend = () => {
-    setTimer(30);
+    if (isResetPassword === 'true' && email) {
+      forgotPassword(email, {
+        onSuccess: () => {
+          setTimer(60);
+          reset();
+        },
+      });
+    }
+    if (email) {
+      resendVerificationCode(email, {
+        onSuccess: () => {
+          setTimer(60);
+          reset();
+        },
+      });
+    }
   };
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <GradientScreenWrapper theme={theme}>
-          <ScreenHeader title="Check your inbox" theme={theme} className="mb-10 px-8" />
+          <ScreenHeader title="Check your inbox" theme={theme} className="mb-10" />
           <View className="flex h-screen w-screen justify-between gap-20 px-8">
             <View className="mt-10 flex-1">
               <Text className="mb-10 text-center text-2xl font-bold text-warning-400">
@@ -78,12 +151,13 @@ export const EmailVerificationScreen = () => {
                       onChange(val);
                       if (error) clearErrors('code');
                     }}
-                    cellsCount={4}
+                    cellsCount={6}
                     theme={theme}
-                    error={error?.message}
+                    cellSize={60}
                   />
                 )}
               />
+              <Text className="pt-1 text-end text-sm text-error-500">{errors.code?.message}</Text>
             </View>
 
             <View className=" flex-1 gap-5">
@@ -93,6 +167,10 @@ export const EmailVerificationScreen = () => {
                 onPress={handleSubmit(onSubmit)}
                 fullWidth
                 classNameText="!text-2xl"
+                loading={isLoadingVerify || isLoadingReset}
+                disabled={
+                  isLoadingVerify || isLoadingResend || isLoadingReset || isLoadingResetPassword
+                }
               />
 
               <View className="mt-4 flex-row items-center justify-center">
@@ -106,7 +184,13 @@ export const EmailVerificationScreen = () => {
                     </Text>
                   </View>
                 ) : (
-                  <TouchableOpacity onPress={handleResend} className="flex-row items-center gap-2">
+                  <TouchableOpacity
+                    onPress={handleResend}
+                    className="flex-row items-center gap-2"
+                    disabled={
+                      isLoadingResend || isLoadingVerify || isLoadingReset || isLoadingResetPassword
+                    }
+                  >
                     <Icon name="Refresh" size={24} />
                     <Text className="text-xl font-bold  text-primary-500">Resend code</Text>
                   </TouchableOpacity>

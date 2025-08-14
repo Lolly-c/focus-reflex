@@ -7,14 +7,12 @@ import { getProfile } from '@/api/services/profile';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper, GlassModal } from '@/ui';
 import { ScreenHeader, Avatar, StatisticModal } from '@/components';
-import { useAuth } from '@/context/AuthProvider';
 
 export const ProfileScreen = () => {
   const bottomSheetRef = useRef<BottomSheet>(null);
   const [isOpenModal, setIsOpenModal] = useState(false);
 
   const { theme } = useThemeSwitcher();
-  const { logout } = useAuth();
 
   const { data, isLoading } = useQuery({
     queryKey: ['profile'],
@@ -91,7 +89,7 @@ export const ProfileScreen = () => {
         <View className="w-full px-10">
           <Button
             text="Manage Subscription"
-            onPress={logout}
+            onPress={() => {}}
             variant="warning"
             theme={theme}
             fullWidth
