@@ -58,7 +58,7 @@ export const InputCode = ({
   };
 
   return (
-    <View className={cn('flex-row justify-center gap-5', className)}>
+    <View className={cn('flex-row justify-center gap-2', className)}>
       {Array.from({ length: cellsCount }).map((_, index) => (
         <SunkenWrapper
           key={index}
@@ -82,7 +82,7 @@ export const InputCode = ({
             keyboardType="number-pad"
             maxLength={1}
             className={cn(
-              'w-20 text-center text-xl font-semibold text-dark-background dark:text-light-background',
+              'w-16 text-center text-xl font-semibold text-dark-background dark:text-light-background',
             )}
             placeholder="_"
           />
