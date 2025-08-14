@@ -124,3 +124,16 @@ export const useResetPassword = () => {
       resetPasswordApi(payload),
   });
 };
+
+// logout
+export const logoutApi = () => {
+  return axios.post(`${API_BASE}/auth/logout`).then((res) => res.data);
+};
+
+export const useLogout = () => {
+  return useMutation({
+    mutationFn: () => logoutApi(),
+    onSuccess: (data) => {},
+    onError: (err) => {},
+  });
+};

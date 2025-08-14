@@ -33,7 +33,6 @@ export const AuthScreen = () => {
 
   const [isShowPassword, setIsShowPassword] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
-  const [signInError, setSignInError] = useState('');
 
   const { theme } = useThemeSwitcher();
   const router = useRouter();
@@ -45,6 +44,7 @@ export const AuthScreen = () => {
     handleSubmit,
     reset,
     formState: { errors },
+    setError,
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: isSignUp ? { email: '' } : { email: '', password: '' },
@@ -62,8 +62,9 @@ export const AuthScreen = () => {
           onSuccess: () => {
             router.push({ pathname: '/' });
           },
-          onError: (data) => {
-            setSignInError('Invalid email or password');
+          onError: () => {
+            setError('password', { message: 'Invalid email or password' });
+            setError('email', { message: 'Invalid email or password' });
           },
         },
       );
@@ -76,6 +77,10 @@ export const AuthScreen = () => {
           pathname: '/auth/email-verification',
           params: { email, id: data?.user?.id },
         });
+      },
+
+      onError: () => {
+        setError('email', { message: 'Email already exists' });
       },
     });
   };
@@ -153,7 +158,7 @@ export const AuthScreen = () => {
                 }
                 value={value}
                 onChangeText={onChange}
-                error={errors.password?.message || signInError}
+                error={errors.password?.message}
               />
             )}
           />

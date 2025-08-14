@@ -6,6 +6,7 @@ import { authClient } from '@/api/authClient';
 import { setAuthFailureHandler } from '@/api/clients';
 import { queryClient } from '@/api/queryClient';
 import { useRouter } from 'expo-router';
+import { useLogout } from '@/hooks/useAuthActions';
 
 type AuthContextType = {
   accessToken: string | null;
@@ -37,6 +38,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const [refreshTimer, setRefreshTimer] = useState<number | null>(null);
+
+  const { mutate: logoutMutation } = useLogout();
 
   useEffect(() => {
     const init = async () => {
@@ -89,6 +92,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = async () => {
     await removeTokens();
+    logoutMutation();
     setAccessToken(null);
     if (refreshTimer) {
       clearTimeout(refreshTimer);

@@ -40,6 +40,7 @@ export const CreatePasswordScreen = () => {
     handleSubmit,
     formState: { errors },
     clearErrors,
+    setError,
   } = useForm({
     resolver: zodResolver(createPasswordSchema),
     defaultValues: { password: '', confirmPassword: '' },
@@ -51,11 +52,10 @@ export const CreatePasswordScreen = () => {
         { email, password: data.password, confirmPassword: data.confirmPassword },
         {
           onSuccess: () => {
-            console.log('%c jordan data reset success', 'color: lime;', data);
             setIsSuccess(true);
           },
-          onError: (data) => {
-            console.log('%c jordan dat create error', 'color: red;', data);
+          onError: () => {
+            setError('password', { message: 'Something went wrong try again later' });
           },
         },
       );

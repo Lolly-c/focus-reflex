@@ -42,7 +42,7 @@ export const EmailVerificationScreen = () => {
     isResetPassword?: string;
   }>();
 
-  const [timer, setTimer] = useState(30);
+  const [timer, setTimer] = useState(60);
 
   const {
     control,
@@ -61,7 +61,7 @@ export const EmailVerificationScreen = () => {
       verifyEmail(
         { email, code },
         {
-          onSuccess: (data) => {
+          onSuccess: () => {
             router.push({
               pathname: '/auth/create-password',
               params: { email },
@@ -80,13 +80,13 @@ export const EmailVerificationScreen = () => {
       verifyResetEmailCode(
         { email, code },
         {
-          onSuccess: (data) => {
+          onSuccess: () => {
             router.push({
               pathname: '/auth/create-password',
               params: { email, isResetPassword: 'true' },
             });
           },
-          onError: (data) => {
+          onError: () => {
             setError('code', { message: 'Invalid code or code has expired' });
           },
         },
@@ -115,7 +115,7 @@ export const EmailVerificationScreen = () => {
   const handleResend = () => {
     if (isResetPassword === 'true' && email) {
       forgotPassword(email, {
-        onSuccess: (data) => {
+        onSuccess: () => {
           setTimer(60);
           reset();
         },
@@ -123,7 +123,7 @@ export const EmailVerificationScreen = () => {
     }
     if (email) {
       resendVerificationCode(email, {
-        onSuccess: (data) => {
+        onSuccess: () => {
           setTimer(60);
           reset();
         },
@@ -135,7 +135,7 @@ export const EmailVerificationScreen = () => {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <GradientScreenWrapper theme={theme}>
-          <ScreenHeader title="Check your inbox" theme={theme} className="mb-10 px-8" />
+          <ScreenHeader title="Check your inbox" theme={theme} className="mb-10" />
           <View className="flex h-screen w-screen justify-between gap-20 px-8">
             <View className="mt-10 flex-1">
               <Text className="mb-10 text-center text-2xl font-bold text-warning-400">
