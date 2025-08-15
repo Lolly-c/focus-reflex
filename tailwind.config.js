@@ -89,6 +89,7 @@ module.exports = {
             700: '#40465A',
             800: '#2A2F3D',
             900: '#1A1D26',
+            950: '#999999',
           },
           text: {
             primary: '#FFFFFF',

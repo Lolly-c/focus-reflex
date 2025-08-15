@@ -1,12 +1,22 @@
 import axios from 'axios';
+
 import { getAccessToken, getRefreshToken, saveTokens, removeTokens } from './tokenStore';
 import { authClient } from './authClient';
+import { API_BASE_URL } from '@env';
 
-export const API_BASE = process.env.API_URL ?? 'http://192.168.51.206:3000/api';
+export const API_BASE =
+  API_BASE_URL ||
+  (process.env.EXPO_PUBLIC_API_URL as string | undefined) ||
+  (process.env.API_URL as string | undefined) ||
+  'http://localhost:3000/api';
 
 export const apiClient = axios.create({
   baseURL: API_BASE,
   timeout: 10000,
+  headers: {
+    'Cache-Control': 'no-cache',
+    Pragma: 'no-cache',
+  },
 });
 
 let isRefreshing = false;
@@ -15,7 +25,6 @@ let failedQueue: Array<{
   reject: (err: any) => void;
   config: any;
 }> = [];
-
 let authFailureHandler: null | (() => Promise<void> | void) = null;
 
 export const setAuthFailureHandler = (handler: null | (() => Promise<void> | void)) => {
@@ -62,9 +71,8 @@ apiClient.interceptors.response.use(
 
       try {
         const refreshToken = await getRefreshToken();
-        if (!refreshToken) {
-          throw new Error('No refresh token available');
-        }
+        console.log('%c jordan refreshToken', 'color: lime;', refreshToken);
+        if (!refreshToken) throw new Error('No refresh token available');
 
         const resp = await authClient.post('/auth/refresh', { refresh_token: refreshToken });
         const newAccess = resp.data?.access_token;

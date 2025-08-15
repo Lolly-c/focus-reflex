@@ -1,23 +1,29 @@
-import { useRef, useState } from 'react';
-import { Text, View } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
+import { useRef, useState, useEffect, useId } from 'react';
+import { Text, View, ActivityIndicator } from 'react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
 
-import { getProfile } from '@/api/services/profile';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper, GlassModal } from '@/ui';
 import { ScreenHeader, Avatar, StatisticModal } from '@/components';
+import { useImagePicker } from '@/hooks/useImagePicker';
+import { useProfile, useUploadAvatar } from '@/hooks/useProfile';
 
 export const ProfileScreen = () => {
+  const id = useId();
   const bottomSheetRef = useRef<BottomSheet>(null);
   const [isOpenModal, setIsOpenModal] = useState(false);
 
-  const { theme } = useThemeSwitcher();
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['profile'],
-    queryFn: getProfile,
+  const dateNow = new Date().toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
   });
+
+  const { theme } = useThemeSwitcher();
+  const { image, pickImage } = useImagePicker();
+
+  const { data, isLoading, refetch: refetchProfile, isRefetching } = useProfile();
+  const { mutate: uploadAvatarMutation, isPending: isLoadingAvatar } = useUploadAvatar();
 
   const dateJoined = data?.created_at
     ? new Date(data.created_at).toLocaleDateString(undefined, {
@@ -27,12 +33,30 @@ export const ProfileScreen = () => {
       })
     : '...';
 
+  const handleUploadAvatar = () => {
+    if (image) {
+      uploadAvatarMutation({
+        uri: image,
+        name: `avatar-${dateNow}.jpg`,
+        type: 'image/jpeg',
+      });
+    }
+  };
+
+  useEffect(() => {
+    handleUploadAvatar();
+  }, [image]);
+
+  useEffect(() => {
+    refetchProfile();
+  }, []);
+
   if (isLoading) {
     return (
       <GradientScreenWrapper theme={theme}>
         <ScreenHeader title="Profile" theme={theme} />
         <View className="flex-1 items-center justify-center">
-          <Text className="text-lg text-light-gray-500 dark:text-white">Loading...</Text>
+          <ActivityIndicator size="large" color={'#2FB8FF'} />
         </View>
       </GradientScreenWrapper>
     );
@@ -40,21 +64,20 @@ export const ProfileScreen = () => {
 
   const toggleBottomSheet = () => {
     setIsOpenModal(true);
-
-    if (bottomSheetRef.current?.expand) {
-      bottomSheetRef.current?.snapToIndex(0);
-    }
-    if (bottomSheetRef.current?.close) {
-      bottomSheetRef.current.close();
-    }
+    bottomSheetRef.current?.snapToIndex?.(0);
   };
 
   return (
     <>
-      <GradientScreenWrapper theme={theme}>
+      <GradientScreenWrapper theme={theme} onRefresh={refetchProfile}>
         <ScreenHeader title="Profile" theme={theme} />
         <View className="mb-6 items-center justify-center">
-          <Avatar theme={theme} imageUrl={data?.avatar_url} />
+          <Avatar
+            theme={theme}
+            imageUrl={image || `${data?.avatar_url}?t=${Date.now()}`}
+            onPress={pickImage}
+            isLoading={isLoadingAvatar || isRefetching}
+          />
         </View>
 
         <View className="mb-12">
@@ -83,7 +106,7 @@ export const ProfileScreen = () => {
           <Text className="text-center text-xl font-bold text-light-gray-500 dark:text-white">
             Date Joined:
           </Text>
-          <Text className="text-primary-500">{dateJoined}</Text>
+          <Text className="text-xl font-semibold text-primary-500">{dateJoined}</Text>
         </View>
 
         <View className="w-full px-10">
@@ -97,6 +120,7 @@ export const ProfileScreen = () => {
           />
         </View>
       </GradientScreenWrapper>
+
       <GlassModal
         ref={bottomSheetRef}
         snapPoints={['40%', '70%']}

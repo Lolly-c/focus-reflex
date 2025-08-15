@@ -1,42 +1,51 @@
+import { Profile } from '../../hooks/useProfile';
 import { apiClient } from '../clients';
-import { profileSchema, ProfileData } from '../schemas/profile';
 
-export const getProfile = async (): Promise<ProfileData> => {
-  try {
-    const res = await apiClient.get('/user/profile');
-    return profileSchema.parse(res.data.data);
-  } catch (error) {
-    console.error('Failed to fetch profile:', error);
-    throw error;
-  }
+export const getProfile = async (): Promise<Profile> => {
+  const { data } = await apiClient.get<{ success: boolean; data: Profile }>('/user/profile', {
+    headers: {
+      'Cache-Control': 'no-cache',
+      Pragma: 'no-cache',
+    },
+  });
+  return data.data;
 };
 
-export const updateProfile = async (data: Partial<ProfileData>): Promise<ProfileData> => {
-  try {
-    const res = await apiClient.patch('/user/profile', data);
-    return profileSchema.parse(res.data.data);
-  } catch (error) {
-    console.error('Failed to update profile:', error);
-    throw error;
-  }
+export const updateProfile = async (payload: Partial<Profile>): Promise<Profile> => {
+  const { data } = await apiClient.patch<{ success: boolean; data: Profile }>(
+    '/user/profile',
+    payload,
+  );
+  return data.data;
 };
 
-export const uploadAvatar = async (fileUri: string): Promise<string> => {
+export const uploadAvatar = async (file: {
+  uri: string;
+  name: string;
+  type: string;
+}): Promise<string> => {
+  const formData = new FormData();
+  formData.append('avatar', {
+    uri: file.uri,
+    name: file.name,
+    type: file.type,
+  } as any);
   try {
-    const formData = new FormData();
-    formData.append('avatar', {
-      uri: fileUri,
-      name: 'avatar.jpg',
-      type: 'image/jpeg',
-    } as any);
-
-    const res = await apiClient.post('/user/profile/avatar', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-
-    return res.data.avatar_url as string;
+    const { data } = await apiClient.post<{ success: boolean; avatar_url: string }>(
+      '/user/profile/avatar',
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          'Cache-Control': 'no-cache',
+          Pragma: 'no-cache',
+        },
+        timeout: 30000,
+      },
+    );
+    return data.avatar_url;
   } catch (error) {
-    console.error('Failed to upload avatar:', error);
+    console.error('Avatar upload error:', error);
     throw error;
   }
 };
