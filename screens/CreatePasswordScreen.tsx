@@ -9,6 +9,7 @@ import { Button, GradientScreenWrapper, Icon, Input } from '@/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ScreenHeader } from '@/components';
 import { useCreatePassword, useResetPassword } from '@/hooks/useAuthActions';
+import { useAuth } from '@/context/AuthProvider';
 
 const createPasswordSchema = z
   .object({
@@ -23,6 +24,7 @@ const createPasswordSchema = z
 export const CreatePasswordScreen = () => {
   const [isShowPassword, setIsShowPassword] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const { login } = useAuth();
 
   const { theme } = useThemeSwitcher();
   const router = useRouter();
@@ -65,7 +67,11 @@ export const CreatePasswordScreen = () => {
       createPassword(
         { email, password: data.password, confirmPassword: data.confirmPassword },
         {
-          onSuccess: () => {
+          onSuccess: async (data) => {
+            if (data?.session?.access_token && data?.session?.refresh_token) {
+              await login(data.session.access_token, data.session.refresh_token);
+              return;
+            }
             setIsSuccess(true);
           },
         },
