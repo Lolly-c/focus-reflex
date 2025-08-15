@@ -115,7 +115,9 @@ export const HomeScreen = () => {
 
         <View className="flex-row flex-wrap px-4 pt-2">
           <View className="w-full pb-4 pt-2">
-            <Text className="text-center text-3xl font-extrabold text-white">Games</Text>
+            <Text className="text-center text-3xl font-extrabold text-dark-gray-500 dark:text-white">
+              Games
+            </Text>
           </View>
           <View className="w-1/2 p-2">
             <ShadowPressable className="!h-48 !w-full" onPress={() => {}}>
@@ -134,7 +136,7 @@ export const HomeScreen = () => {
               </View>
             </ShadowPressable>
             <View className="w-full flex-row items-center justify-center gap-1 pb-3">
-              <Text className="mt-4 text-center text-xl font-extrabold text-white">
+              <Text className="mt-4 text-center text-xl font-extrabold text-dark-gray-500 dark:text-white">
                 Reaction Test
               </Text>
             </View>
@@ -158,7 +160,9 @@ export const HomeScreen = () => {
               </View>
             </ShadowPressable>
             <View className="w-full flex-row items-center justify-center gap-1 pb-3">
-              <Text className="mt-4 text-center text-xl font-extrabold text-white">Rapid Fire</Text>
+              <Text className="mt-4 text-center text-xl font-extrabold text-dark-gray-500 dark:text-white">
+                Rapid Fire
+              </Text>
             </View>
           </View>
         </View>
