@@ -15,12 +15,6 @@ export const updateProfile = async (payload: Partial<Profile>): Promise<Profile>
   const { data } = await apiClient.patch<{ success: boolean; data: Profile }>(
     '/user/profile',
     payload,
-    {
-      headers: {
-        'Cache-Control': 'no-cache',
-        Pragma: 'no-cache',
-      },
-    },
   );
   return data.data;
 };

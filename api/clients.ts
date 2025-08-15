@@ -1,5 +1,3 @@
-import { AppState } from 'react-native';
-import { jwtDecode } from 'jwt-decode';
 import axios from 'axios';
 
 import { getAccessToken, getRefreshToken, saveTokens, removeTokens } from './tokenStore';
@@ -45,36 +43,6 @@ const processQueue = (error: any, token: string | null = null) => {
   failedQueue = [];
 };
 
-const checkTokenAndRefreshIfNeeded = async () => {
-  try {
-    const token = await getAccessToken();
-    if (!token) return;
-
-    const { exp } = jwtDecode<{ exp: number }>(token);
-    const now = Date.now() / 1000;
-
-    if (exp - now < 120) {
-      const refreshToken = await getRefreshToken();
-      if (!refreshToken) return;
-
-      const resp = await authClient.post('/auth/refresh', { refresh_token: refreshToken });
-      const newAccess = resp.data?.access_token;
-      const newRefresh = resp.data?.refresh_token ?? refreshToken;
-      if (newAccess) {
-        await saveTokens(newAccess, newRefresh);
-      }
-    }
-  } catch (err) {
-    console.log('Token refresh on AppState error:', err);
-  }
-};
-
-AppState.addEventListener('change', (state) => {
-  if (state === 'active') {
-    checkTokenAndRefreshIfNeeded();
-  }
-});
-
 apiClient.interceptors.request.use(async (config) => {
   const token = await getAccessToken();
   if (token) {
@@ -103,6 +71,7 @@ apiClient.interceptors.response.use(
 
       try {
         const refreshToken = await getRefreshToken();
+        console.log('%c jordan refreshToken', 'color: lime;', refreshToken);
         if (!refreshToken) throw new Error('No refresh token available');
 
         const resp = await authClient.post('/auth/refresh', { refresh_token: refreshToken });

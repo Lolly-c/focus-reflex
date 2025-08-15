@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, useId } from 'react';
-import { Text, View, Alert, ActivityIndicator } from 'react-native';
+import { Text, View, ActivityIndicator } from 'react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
 
 import { useThemeSwitcher } from '@/context/ThemeContext';
@@ -20,7 +20,7 @@ export const ProfileScreen = () => {
   });
 
   const { theme } = useThemeSwitcher();
-  const { image, pickImage, setImage } = useImagePicker();
+  const { image, pickImage } = useImagePicker();
 
   const { data, isLoading, refetch: refetchProfile, isRefetching } = useProfile();
   const { mutate: uploadAvatarMutation, isPending: isLoadingAvatar } = useUploadAvatar();
