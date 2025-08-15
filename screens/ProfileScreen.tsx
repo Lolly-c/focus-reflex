@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useId } from 'react';
+import { useRef, useState, useEffect, useMemo, useCallback } from 'react';
 import { Text, View, ActivityIndicator } from 'react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
 
@@ -9,47 +9,49 @@ import { useImagePicker } from '@/hooks/useImagePicker';
 import { useProfile, useUploadAvatar } from '@/hooks/useProfile';
 
 export const ProfileScreen = () => {
-  const id = useId();
   const bottomSheetRef = useRef<BottomSheet>(null);
   const [isOpenModal, setIsOpenModal] = useState(false);
-
-  const dateNow = new Date().toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
 
   const { theme } = useThemeSwitcher();
   const { image, pickImage } = useImagePicker();
 
-  const { data, isLoading, refetch: refetchProfile, isRefetching } = useProfile();
-  const { mutate: uploadAvatarMutation, isPending: isLoadingAvatar } = useUploadAvatar();
+  const { data, isLoading, refetch: refetchProfile } = useProfile();
+  const { mutate: uploadAvatarMutation } = useUploadAvatar();
 
-  const dateJoined = data?.created_at
-    ? new Date(data.created_at).toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
-    : '...';
+  const toggleBottomSheet = () => {
+    setIsOpenModal(true);
+    bottomSheetRef.current?.snapToIndex?.(0);
+  };
 
-  const handleUploadAvatar = () => {
+  const handleUploadAvatar = useCallback(() => {
     if (image) {
       uploadAvatarMutation({
         uri: image,
-        name: `avatar-${dateNow}.jpg`,
+        name: `avatar.jpg`,
         type: 'image/jpeg',
       });
     }
-  };
+  }, [image]);
+
+  const dateJoined = useMemo(
+    () =>
+      data?.created_at
+        ? new Date(data.created_at).toLocaleDateString(undefined, {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })
+        : '...',
+    [data?.created_at],
+  );
+
+  const avatarUrl = useMemo(() => {
+    return image || `${data?.avatar_url}?t=${Date.now()}`;
+  }, [image, data?.avatar_url]);
 
   useEffect(() => {
     handleUploadAvatar();
   }, [image]);
-
-  useEffect(() => {
-    refetchProfile();
-  }, []);
 
   if (isLoading) {
     return (
@@ -62,22 +64,12 @@ export const ProfileScreen = () => {
     );
   }
 
-  const toggleBottomSheet = () => {
-    setIsOpenModal(true);
-    bottomSheetRef.current?.snapToIndex?.(0);
-  };
-
   return (
     <>
       <GradientScreenWrapper theme={theme} onRefresh={refetchProfile}>
         <ScreenHeader title="Profile" theme={theme} />
         <View className="mb-6 items-center justify-center">
-          <Avatar
-            theme={theme}
-            imageUrl={image || `${data?.avatar_url}?t=${Date.now()}`}
-            onPress={pickImage}
-            isLoading={isLoadingAvatar || isRefetching}
-          />
+          <Avatar theme={theme} imageUrl={avatarUrl} onPress={pickImage} isLoading={isLoading} />
         </View>
 
         <View className="mb-12">
