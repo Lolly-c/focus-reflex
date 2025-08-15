@@ -6,7 +6,7 @@ export const themes: Themes = {
       backgroundGradient: ['#2C2F36', '#191B1F'],
       borderGradient: ['rgba(255,255,255,0.08)', 'rgba(255,255,255,0.03)', 'rgba(0,0,0,0.15)'],
       subtleOuter: ['#2C2F36', '#191B1F'],
-      subtleInner: ['rgba(255,255,255,0.02)', 'rgba(255,255,255,0.009)', 'rgba(0,0,0,0.05)'],
+      subtleInner: ['rgba(255,255,255,0.02)', 'rgba(255,255,255,0.0)', 'rgba(0,0,0,0.0)'],
       subtleBorder: 'rgba(255, 255, 255, 0.1)',
       boxShadow: [
         '0px 0px 30px rgba(0,0,0,0.25)',

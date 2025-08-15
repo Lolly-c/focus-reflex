@@ -1,7 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./App.tsx', './components/**/*.{js,jsx,ts,tsx}', './ui/**/*.{js,jsx,ts,tsx}'],
+  content: [
+    './components/**/*.{js,jsx,ts,tsx}',
+    './ui/**/*.{js,jsx,ts,tsx}',
+    './app/**/*.{js,jsx,ts,tsx}',
+    './screens/**/*.{js,jsx,ts,tsx}',
+  ],
   presets: [require('nativewind/preset')],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -83,12 +89,14 @@ module.exports = {
             700: '#40465A',
             800: '#2A2F3D',
             900: '#1A1D26',
+            950: '#999999',
           },
           text: {
             primary: '#FFFFFF',
             secondary: '#A3A8B3',
             tertiary: '#7F8493',
             disabled: '#5A6278',
+            link: '#6A707C',
           },
           border: {
             light: 'rgba(255, 255, 255, 0.1)',
@@ -110,6 +118,7 @@ module.exports = {
 
         warning: {
           50: '#FFFBEB',
+          400: '#FFCC00',
           500: '#F59E0B',
           600: '#D97706',
         },
@@ -134,5 +143,4 @@ module.exports = {
     },
   },
   plugins: [],
-  darkMode: 'class',
 };

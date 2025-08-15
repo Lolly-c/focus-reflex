@@ -5,7 +5,7 @@ import { cn } from '../../utils/classnames';
 type ShadowLevel = 1 | 2 | 3 | 4;
 
 type SunkenWrapperProps = {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   level?: ShadowLevel;
   size?: number;
   width?: number;

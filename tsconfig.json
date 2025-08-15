@@ -1,8 +1,16 @@
 {
   "extends": "expo/tsconfig.base",
+  "baseUrl": ".",
+  "paths": {
+    "@/*": ["./*"]
+  },
   "compilerOptions": {
     "strict": true,
     "jsx": "react-jsx",
-    "jsxImportSource": "nativewind"
+    "jsxImportSource": "nativewind",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
   }
 }

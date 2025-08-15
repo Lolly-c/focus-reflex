@@ -1,28 +1,5 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { HomeScreen } from '@/screens/HomeScreen';
 
 export default function Home() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Focus Reflex</Text>
-      <Text style={styles.subtitle}>Welcome to your productivity app!</Text>
-    </View>
-  );
+  return <HomeScreen />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#666',
-  },
-}); 
