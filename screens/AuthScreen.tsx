@@ -62,7 +62,7 @@ export const AuthScreen = () => {
           onSuccess: () => {
             router.push({ pathname: '/' });
           },
-          onError: () => {
+          onError: (data) => {
             setError('password', { message: 'Invalid email or password' });
             setError('email', { message: 'Invalid email or password' });
           },

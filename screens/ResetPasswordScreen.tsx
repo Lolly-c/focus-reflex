@@ -39,7 +39,7 @@ export const ResetPasswordScreen = () => {
         });
       },
       onError: (error) => {
-        console.log('%c jordan error', 'color: lime;', error);
+        setError('email', { message: 'Email does not exist' });
       },
     });
   };

@@ -4,12 +4,12 @@ import { useFonts } from 'expo-font';
 import { Stack, useRouter } from 'expo-router';
 import { PortalProvider } from '@gorhom/portal';
 import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AuthProvider, useAuth } from '@/context/AuthProvider';
 import { queryClient } from '@/api/queryClient';
 import './../global.css';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 SplashScreen.setOptions({
   duration: 1000,

@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { ScrollView, View, ViewStyle } from 'react-native';
+import { RefreshControl, ScrollView, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 
@@ -8,6 +8,8 @@ type GradientScreenWrapperProps = {
   scrollable?: boolean;
   contentContainerStyle?: ViewStyle;
   theme: 'light' | 'dark';
+  onRefresh?: () => {};
+  refreshing?: boolean;
 };
 
 export const GradientScreenWrapper = ({
@@ -15,6 +17,8 @@ export const GradientScreenWrapper = ({
   scrollable = true,
   contentContainerStyle,
   theme,
+  onRefresh,
+  refreshing,
 }: GradientScreenWrapperProps) => {
   const gradientColors: [string, string] =
     theme === 'light' ? ['#F7F8FA', '#E9EAF0'] : ['#2A2D32', '#1D1D1D'];
@@ -50,6 +54,15 @@ export const GradientScreenWrapper = ({
               contentContainerStyle,
             ]}
             style={{ flex: 1, zIndex: 1 }}
+            refreshControl={
+              onRefresh ? (
+                <RefreshControl
+                  refreshing={refreshing || false}
+                  onRefresh={onRefresh}
+                  colors={['#2FB8FF']}
+                />
+              ) : undefined
+            }
           >
             {children}
           </ScrollView>

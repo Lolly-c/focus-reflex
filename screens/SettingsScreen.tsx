@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { SettingsItem } from '@/components/SettingsItem';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper } from '@/ui';
-import { ScreenHeader } from '@/components';
+import { ScreenHeader, ThemeSwitch } from '@/components';
 import { useAuth } from '@/context/AuthProvider';
 
 export const SettingsScreen = () => {
@@ -60,7 +60,9 @@ export const SettingsScreen = () => {
             </View>
           </View>
         </LinearGradient>
-
+        <View className="pt-10 ">
+          <ThemeSwitch />
+        </View>
         <View className="w-full py-10">
           <Button
             text="Logout"
