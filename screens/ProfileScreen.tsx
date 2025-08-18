@@ -46,7 +46,9 @@ export const ProfileScreen = () => {
   );
 
   const avatarUrl = useMemo(() => {
-    return image || `${data?.avatar_url}?t=${Date.now()}`;
+    if (image || data?.avatar_url) {
+      return image || `${data?.avatar_url}?t=${Date.now()}`;
+    }
   }, [image, data?.avatar_url]);
 
   useEffect(() => {
