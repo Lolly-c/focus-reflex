@@ -5,3 +5,4 @@ export * from './Avatar';
 export * from './StatisticModal';
 export * from './ReactionChart';
 export * from './HighRateModal';
+export * from './LightRow';

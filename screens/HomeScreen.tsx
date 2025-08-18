@@ -120,7 +120,7 @@ export const HomeScreen = () => {
             </Text>
           </View>
           <View className="w-1/2 p-2">
-            <ShadowPressable className="!h-48 !w-full" onPress={() => {}}>
+            <ShadowPressable className="!h-48 !w-full" onPress={() => router.push('/reaction')}>
               <View className="w-full flex-row items-center justify-between gap-1 pb-3">
                 <View className="h-9 w-9 items-center gap-4 rounded-full bg-dark-text-disabled" />
                 <View className="h-9 w-9 items-center gap-4 rounded-full bg-dark-text-disabled" />
@@ -142,7 +142,7 @@ export const HomeScreen = () => {
             </View>
           </View>
           <View className="w-1/2 p-2">
-            <ShadowPressable className="!h-48" onPress={() => {}}>
+            <ShadowPressable className="!h-48" onPress={() => router.push('/rapid-fire')}>
               <View className="w-full flex-row items-center justify-between gap-1 pb-3">
                 <View className="h-11 w-11 items-center gap-4 rounded-full bg-dark-text-disabled" />
                 <View className="h-11 w-11 items-center gap-4 rounded-full bg-dark-text-disabled" />
@@ -165,6 +165,43 @@ export const HomeScreen = () => {
               </Text>
             </View>
           </View>
+
+          <View className="w-1/2 p-2">
+            <ShadowPressable
+              className="!h-48 justify-between gap-4"
+              onPress={() => router.push('/precision-drop')}
+            >
+              <View className="items-center gap-4">
+                <View className="h-6 w-6 items-center gap-4 rounded-full bg-warning-400" />
+                <View className="h-6 w-6 items-center gap-4 rounded-full bg-warning-400" />
+              </View>
+              <View className="w-full flex-row justify-between gap-4 px-2 pt-4">
+                <View className="h-10 w-16 items-center gap-4 rounded-full bg-dark-text-disabled" />
+                <View className="h-10 w-16 items-center gap-4 rounded-full bg-dark-text-disabled" />
+              </View>
+            </ShadowPressable>
+            <View className="w-full flex-row items-center justify-center gap-1 pb-3">
+              <Text className="mt-4 text-center text-xl font-extrabold text-dark-gray-500 dark:text-white">
+                Precision Drop
+              </Text>
+            </View>
+          </View>
+
+          <View className="w-1/2 p-2">
+            <ShadowPressable className="!h-48" onPress={() => router.push('/spot-difference')}>
+              <Icon name="SpotGame" size={104} />
+            </ShadowPressable>
+            <View className="w-full flex-row items-center justify-center gap-1 pb-3">
+              <Text className="mt-4 text-center text-xl font-extrabold text-dark-gray-500 dark:text-white">
+                Spot the Difference
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View className="w-full pb-4 pt-10">
+          <Text className="text-center text-3xl font-extrabold text-dark-gray-500 dark:text-white">
+            Daily Challenges
+          </Text>
         </View>
       </GradientScreenWrapper>
 
