@@ -63,6 +63,7 @@ export const AuthScreen = () => {
             router.push({ pathname: '/' });
           },
           onError: (data) => {
+            console.log('%c jordan data', 'color: lime;', data);
             setError('password', { message: 'Invalid email or password' });
             setError('email', { message: 'Invalid email or password' });
           },

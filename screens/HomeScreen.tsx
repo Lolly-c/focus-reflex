@@ -198,11 +198,6 @@ export const HomeScreen = () => {
             </View>
           </View>
         </View>
-        <View className="w-full pb-4 pt-10">
-          <Text className="text-center text-3xl font-extrabold text-dark-gray-500 dark:text-white">
-            Daily Challenges
-          </Text>
-        </View>
       </GradientScreenWrapper>
 
       <GlassModal

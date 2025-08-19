@@ -3,9 +3,11 @@ import { Text, View } from 'react-native';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper } from '@/ui';
 import { LightRow, ScreenHeader } from '@/components';
+import { useRouter } from 'expo-router';
 
 export const ReactionStartScreen = () => {
   const { theme } = useThemeSwitcher();
+  const router = useRouter();
 
   return (
     <GradientScreenWrapper theme={theme} scrollable={false}>
@@ -16,11 +18,17 @@ export const ReactionStartScreen = () => {
           Tap to Start the lights sequence
         </Text>
         <View>
-          <LightRow state="idle" />
+          <LightRow stateArray={Array(5).fill('idle')} />
         </View>
 
         <View className="w-full">
-          <Button text="Tap to Start" onPress={() => {}} theme={theme} fullWidth fontSize={24} />
+          <Button
+            text="Tap to Start"
+            onPress={() => router.push('/reaction/game')}
+            theme={theme}
+            fullWidth
+            fontSize={24}
+          />
         </View>
       </View>
     </GradientScreenWrapper>

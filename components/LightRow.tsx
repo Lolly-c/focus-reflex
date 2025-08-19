@@ -1,10 +1,10 @@
 import { Light, LightState } from '@/ui';
 import { View } from 'react-native';
 
-export const LightRow = ({ state }: { state: LightState }) => {
+export const LightRow = ({ stateArray }: { stateArray: LightState[] }) => {
   return (
     <View className="flex-row justify-center">
-      {Array.from({ length: 5 }).map((_, i) => (
+      {stateArray.map((state, i) => (
         <Light key={i} state={state} />
       ))}
     </View>
