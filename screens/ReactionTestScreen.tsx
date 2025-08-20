@@ -110,7 +110,7 @@ export const ReactionTestScreen = () => {
               <Text className="  !w-screen px-16 text-center text-4xl font-bold leading-[3rem] text-interactive-danger-dark">
                 FALSE START!
               </Text>
-              <Text className=" mb-4 !w-screen px-16 text-center text-2xl font-bold leading-[3rem] text-white">
+              <Text className=" mb-4 !w-screen px-16 text-center text-2xl font-bold leading-[3rem] dark:text-white">
                 Tap to try again
               </Text>
             </View>
