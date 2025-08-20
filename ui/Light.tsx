@@ -9,10 +9,10 @@ type LightProps = {
 export const Light = ({ state }: LightProps) => {
   const stateStyle = {
     idle: 'bg-dark-gray-950',
-    waiting: 'bg-gray-300',
-    ready: 'bg-gray-700',
-    success: 'bg-blue-500',
-    fail: 'bg-red-500',
+    waiting: 'bg-red-300',
+    ready: 'bg-primary-500',
+    success: 'bg-primary-500',
+    fail: 'bg-interactive-danger-dark',
   }[state];
 
   return <View className={`mx-2 h-14 w-14 rounded-full ${stateStyle}`} />;
