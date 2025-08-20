@@ -10,6 +10,7 @@ type GradientScreenWrapperProps = {
   theme: 'light' | 'dark';
   onRefresh?: () => {};
   refreshing?: boolean;
+  isRed?: boolean;
 };
 
 export const GradientScreenWrapper = ({
@@ -19,6 +20,7 @@ export const GradientScreenWrapper = ({
   theme,
   onRefresh,
   refreshing,
+  isRed,
 }: GradientScreenWrapperProps) => {
   const gradientColors: [string, string] =
     theme === 'light' ? ['#F7F8FA', '#E9EAF0'] : ['#2A2D32', '#1D1D1D'];
@@ -76,8 +78,21 @@ export const GradientScreenWrapper = ({
       colors={gradientColors}
       start={{ x: 0.5, y: 0 }}
       end={{ x: 0.5, y: 1 }}
-      style={{ flex: 1 }}
+      style={{ flex: 1, position: 'relative' }}
     >
+      {isRed ? (
+        <LinearGradient
+          colors={theme === 'light' ? ['#3C2D2D11', '#2D000077'] : ['#3C2D2D', '#2D0000']}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={{
+            flex: 1,
+            position: 'absolute',
+            height: '100%',
+            width: '100%',
+          }}
+        />
+      ) : null}
       <View style={{ flex: 1 }}>
         {neonImage}
         <View style={{ flex: 1, zIndex: 1 }}>{children}</View>
