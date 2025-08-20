@@ -6,3 +6,4 @@ export * from './ToggleSwitch';
 export * from './InputCode';
 export * from './GlassModal';
 export * from './AccordionCard';
+export * from './Light';
