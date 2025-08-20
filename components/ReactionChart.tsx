@@ -10,6 +10,7 @@ type ReactionChartProps = {
   height?: number;
   pointYOffset?: number;
   theme: 'light' | 'dark';
+  toFixed?: number;
 };
 
 export const ReactionChart = ({
@@ -18,6 +19,7 @@ export const ReactionChart = ({
   height = 160,
   pointYOffset = 28,
   theme,
+  toFixed = 1,
 }: ReactionChartProps) => {
   const normalizedData = data.length === 1 ? [0, data[0]] : data;
   const labelWidth = width * 0.1;
@@ -86,7 +88,7 @@ export const ReactionChart = ({
               className="absolute text-dark-gray-800 dark:text-white"
               style={{ top: y, left: 0 }}
             >
-              {(maxValue - ((maxValue - minValue) / 3) * i).toFixed(1)}
+              {(maxValue - ((maxValue - minValue) / 3) * i).toFixed(toFixed)}
             </Text>
             <SunkenWrapper
               level={2}

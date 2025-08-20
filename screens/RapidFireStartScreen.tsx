@@ -3,13 +3,20 @@ import { Text, View } from 'react-native';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper } from '@/ui';
 import { ScreenHeader } from '@/components';
+import { useRouter } from 'expo-router';
 
 export const RapidFireStartScreen = () => {
   const { theme } = useThemeSwitcher();
+  const router = useRouter();
 
   return (
     <GradientScreenWrapper theme={theme} scrollable={false}>
-      <ScreenHeader title="Rapid Fire" theme={theme} className="mb-10" />
+      <ScreenHeader
+        title="Rapid Fire"
+        theme={theme}
+        className="mb-10"
+        onLeftPress={() => router.push('/')}
+      />
 
       <View className="h-screen max-h-screen w-full justify-between px-8 pb-64">
         <View>
@@ -23,11 +30,22 @@ export const RapidFireStartScreen = () => {
         </View>
 
         <View className="w-full gap-4">
-          <Button text="Start Game" onPress={() => {}} theme={theme} fullWidth fontSize={24} />
+          <Button
+            text="Start Game"
+            onPress={() => router.push('/rapid-fire/game')}
+            theme={theme}
+            fullWidth
+            fontSize={24}
+          />
           <Button
             text="Try Hard Mode"
             variant="danger"
-            onPress={() => {}}
+            onPress={() =>
+              router.push({
+                pathname: '/rapid-fire/game',
+                params: { isHardMode: 'true' },
+              })
+            }
             theme={theme}
             fullWidth
             fontSize={24}
