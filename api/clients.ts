@@ -4,11 +4,11 @@ import { getAccessToken, getRefreshToken, saveTokens, removeTokens } from './tok
 import { authClient } from './authClient';
 import { API_BASE_URL } from '@env';
 
-export const API_BASE =
-  API_BASE_URL ||
-  (process.env.EXPO_PUBLIC_API_URL as string | undefined) ||
-  (process.env.API_URL as string | undefined) ||
-  'http://localhost:3000/api';
+export const API_BASE = 'https://4ad832d6761c.ngrok-free.app/api';
+// API_BASE_URL ||
+// (process.env.EXPO_PUBLIC_API_URL as string | undefined) ||
+// (process.env.API_URL as string | undefined) ||
+// 'http://localhost:3000/api';
 
 export const apiClient = axios.create({
   baseURL: API_BASE,
