@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Platform } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -11,12 +11,13 @@ import {
   GradientScreenWrapper,
   Icon,
   IconButton,
-  IconName,
   Input,
   RaisedWrapper,
   SunkenWrapper,
 } from '@/ui';
 import { useLogin, useRegister } from '@/hooks/useAuthActions';
+
+import { useOAuthLogin } from '@/hooks/useOAuthLogin';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email'),
@@ -28,6 +29,8 @@ const signUpSchema = z.object({
 });
 
 export const AuthScreen = () => {
+  const { signInWithProvider } = useOAuthLogin();
+
   const { mutate, isPending } = useLogin();
   const { mutate: registerMutate, isPending: registerLoading } = useRegister();
 
@@ -187,19 +190,41 @@ export const AuthScreen = () => {
         <Text className="text-center text-2xl font-bold text-dark-gray-500">
           {isSignUp ? 'Or sign up with:' : 'Or log in with:'}
         </Text>
-        <View className="w-full flex-row items-center justify-around py-10">
-          {(['Facebook', 'Google', 'Apple'] as IconName[]).map((provider) => (
-            <RaisedWrapper key={provider} level={3} size={60} borderRadius={100} theme={theme}>
+        <View className="w-full flex-row items-center justify-between p-10">
+          <RaisedWrapper level={3} size={60} borderRadius={100} theme={theme}>
+            <SunkenWrapper level={1} size={60} borderRadius={80} theme={theme}>
+              <IconButton
+                onPress={() => signInWithProvider('facebook')}
+                theme={theme}
+                icon={<Icon name={'Facebook'} size={24} />}
+                size={60}
+              />
+            </SunkenWrapper>
+          </RaisedWrapper>
+
+          <RaisedWrapper level={3} size={60} borderRadius={100} theme={theme}>
+            <SunkenWrapper level={1} size={60} borderRadius={80} theme={theme}>
+              <IconButton
+                onPress={() => signInWithProvider('google')}
+                theme={theme}
+                icon={<Icon name={'Google'} size={24} />}
+                size={60}
+              />
+            </SunkenWrapper>
+          </RaisedWrapper>
+
+          {Platform.OS === 'ios' ? (
+            <RaisedWrapper level={3} size={60} borderRadius={100} theme={theme}>
               <SunkenWrapper level={1} size={60} borderRadius={80} theme={theme}>
                 <IconButton
-                  onPress={() => {}}
+                  onPress={() => signInWithProvider('apple')}
                   theme={theme}
-                  icon={<Icon name={provider} size={24} />}
+                  icon={<Icon name={'Apple'} size={24} />}
                   size={60}
                 />
               </SunkenWrapper>
             </RaisedWrapper>
-          ))}
+          ) : null}
         </View>
 
         {isSignUp ? (
