@@ -53,7 +53,7 @@ export const ScreenHeader = ({
           <View style={{ width: 60 }} />
         )}
 
-        <Text className="text-wrap text-center text-3xl font-bold text-dark-gray-500 dark:text-white">
+        <Text className="text-wrap  text-center text-3xl font-bold text-dark-gray-500 dark:text-white">
           {title}
         </Text>
 

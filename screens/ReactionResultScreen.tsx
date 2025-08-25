@@ -27,7 +27,7 @@ export const ReactionResultScreen = () => {
           <Text className=" text-xl font-bold dark:text-white">Your reaction progress:</Text>
           <Text className="text-3xl font-[900] text-primary-500">2s</Text>
           <View className="py-16">
-            <ReactionChart data={[0, 0.2, 0.6, 1, +result || 0.5]} theme={theme} />
+            <ReactionChart data={[0, 0.2, 0.6, 1, +result || 0.5]} theme={theme} reverse />
           </View>
 
           <Button

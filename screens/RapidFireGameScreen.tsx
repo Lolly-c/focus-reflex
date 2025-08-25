@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { Text, View, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -27,6 +27,10 @@ export const RapidFireGameScreen = () => {
   const [positions, setPositions] = useState<Position[]>([]);
   const [roundTrigger, setRoundTrigger] = useState(0);
 
+  const roundStartTimeRef = useRef<number | null>(null);
+  const totalReactionTimeRef = useRef(0);
+  const attemptsRef = useRef(0);
+
   const clearAllTimeouts = () => {
     timeoutsRef.current.forEach((t) => clearTimeout(t));
     timeoutsRef.current = [];
@@ -42,6 +46,12 @@ export const RapidFireGameScreen = () => {
   const goToResult = useCallback(
     (reason?: 'time' | 'miss') => {
       setGameOver(true);
+
+      const averageReaction =
+        attemptsRef.current > 0
+          ? (totalReactionTimeRef.current / attemptsRef.current / 1000).toFixed(2)
+          : '0.00';
+
       setTimeout(
         () =>
           router.push({
@@ -50,6 +60,7 @@ export const RapidFireGameScreen = () => {
               result: streak.toString(),
               isHardMode: isHardMode || 'false',
               reason,
+              avgReactionTime: averageReaction.toString(),
             },
           }),
         1000,
@@ -65,6 +76,8 @@ export const RapidFireGameScreen = () => {
 
     setRoundTrigger((prev) => prev + 1);
 
+    roundStartTimeRef.current = Date.now();
+
     if (timer) clearTimeout(timer);
     const newTimer = setTimeout(() => {
       goToResult('time');
@@ -77,6 +90,10 @@ export const RapidFireGameScreen = () => {
   const handlePress = (index: number) => {
     if (gameOver) return;
     if (index === activeIndex) {
+      const reactionTime = Date.now() - (roundStartTimeRef.current ?? Date.now());
+      totalReactionTimeRef.current += reactionTime;
+      attemptsRef.current += 1;
+
       setStreak((s) => s + 1);
       setTimeLimit((t) => Math.max(500, t - 25));
     } else {

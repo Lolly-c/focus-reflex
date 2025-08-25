@@ -13,10 +13,12 @@ export const RapidFireResultScreen = () => {
     result = 20,
     isHardMode,
     reason,
+    avgReactionTime,
   } = useLocalSearchParams<{
     result?: string;
     isHardMode?: 'true' | 'false';
     reason?: 'time' | 'miss';
+    avgReactionTime?: string;
   }>();
 
   const goBack = () => {
@@ -41,6 +43,13 @@ export const RapidFireResultScreen = () => {
           ) : null}
           <Text className="text-center text-xl font-[900] dark:text-white">Final Streak:</Text>
           <Text className="text-center text-[52px] font-[900] text-primary-500">{result}</Text>
+
+          <Text className="text-center text-xl font-[900] dark:text-white">
+            Average Reaction Time:
+          </Text>
+          <Text className="text-center text-[52px] font-[900] text-primary-500">
+            {avgReactionTime}s
+          </Text>
         </View>
 
         <View className="pt-6">

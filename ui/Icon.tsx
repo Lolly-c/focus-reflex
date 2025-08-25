@@ -4,6 +4,9 @@ import { View, ViewProps } from 'react-native';
 import User from '../assets/icons/user-icon.svg';
 import Setting from '../assets/icons/settings-icon.svg';
 import ArrowLeft from '../assets/icons/arrow-left-icon.svg';
+import ArrowRight from '../assets/icons/arrow-right-icon.svg';
+import ArrowDown from '../assets/icons/arrow-down-icon.svg';
+import ArrowUp from '../assets/icons/arrow-up-icon.svg';
 import Chat from '../assets/icons/chat-icon.svg';
 import Hand from '../assets/icons/hand-icon.svg';
 import Star from '../assets/icons/star-icon.svg';
@@ -29,6 +32,9 @@ const icons = {
   User,
   Setting,
   ArrowLeft,
+  ArrowRight,
+  ArrowDown,
+  ArrowUp,
   Chat,
   Hand,
   Star,
