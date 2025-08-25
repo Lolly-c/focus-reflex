@@ -11,6 +11,7 @@ type ReactionChartProps = {
   pointYOffset?: number;
   theme: 'light' | 'dark';
   toFixed?: number;
+  reverse?: boolean;
 };
 
 export const ReactionChart = ({
@@ -20,6 +21,7 @@ export const ReactionChart = ({
   pointYOffset = 28,
   theme,
   toFixed = 1,
+  reverse = false,
 }: ReactionChartProps) => {
   const normalizedData = data.length === 1 ? [0, data[0]] : data;
   const labelWidth = width * 0.1;
@@ -37,7 +39,11 @@ export const ReactionChart = ({
 
   const points = normalizedData.map((v, i) => {
     const x = labelWidth + (i / (normalizedData.length - 1)) * (chartWidth - 20);
-    const y = height - ((v - minValue) / (maxValue - minValue)) * (height - 40) - pointYOffset;
+
+    const y = reverse
+      ? ((v - minValue) / (maxValue - minValue)) * (height - 40) + pointYOffset
+      : height - ((v - minValue) / (maxValue - minValue)) * (height - 40) - pointYOffset;
+
     return { x, y };
   });
 
@@ -82,13 +88,17 @@ export const ReactionChart = ({
 
       {[...Array(3)].map((_, i) => {
         const y = (height / 3) * i;
+        const value = reverse
+          ? minValue + ((maxValue - minValue) / 3) * i
+          : maxValue - ((maxValue - minValue) / 3) * i;
+
         return (
           <View className="absolute w-full pt-1" key={i}>
             <Text
               className="absolute text-dark-gray-800 dark:text-white"
               style={{ top: y, left: 0 }}
             >
-              {(maxValue - ((maxValue - minValue) / 3) * i).toFixed(toFixed)}
+              {value.toFixed(toFixed)}
             </Text>
             <SunkenWrapper
               level={2}

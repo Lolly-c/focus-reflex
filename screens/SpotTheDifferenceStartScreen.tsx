@@ -3,9 +3,11 @@ import { Text, View } from 'react-native';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper } from '@/ui';
 import { ScreenHeader } from '@/components';
+import { useRouter } from 'expo-router';
 
 export const SpotTheDifferenceStartScreen = () => {
   const { theme } = useThemeSwitcher();
+  const router = useRouter();
 
   return (
     <GradientScreenWrapper theme={theme} scrollable={false}>
@@ -17,7 +19,13 @@ export const SpotTheDifferenceStartScreen = () => {
         </Text>
 
         <View className="w-full">
-          <Button text="Start Game" onPress={() => {}} theme={theme} fullWidth fontSize={24} />
+          <Button
+            text="Start Game"
+            onPress={() => router.push('/spot-difference/game')}
+            theme={theme}
+            fullWidth
+            fontSize={24}
+          />
         </View>
       </View>
     </GradientScreenWrapper>
