@@ -6,3 +6,8 @@ export * from './StatisticModal';
 export * from './ReactionChart';
 export * from './HighRateModal';
 export * from './LightRow';
+export * from './PauseOverlay';
+export * from './CountdownOverlay';
+export * from './DotsLayer';
+export * from './DotView';
+export * from './BlocksLayer';

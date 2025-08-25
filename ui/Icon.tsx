@@ -22,6 +22,8 @@ import Cube from '../assets/icons/cube-icon.svg';
 import ChevronDown from '../assets/icons/chevron-down-icon.svg';
 import ChevronUp from '../assets/icons/chevron-up-icon.svg';
 import SpotGame from '../assets/icons/spot-game-icon.svg';
+import Pause from '../assets/icons/pause-icon.svg';
+import Play from '../assets/icons/play-icon.svg';
 
 const icons = {
   User,
@@ -45,6 +47,8 @@ const icons = {
   ChevronDown,
   ChevronUp,
   SpotGame,
+  Pause,
+  Play,
 };
 
 export type IconName = keyof typeof icons;
