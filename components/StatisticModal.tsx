@@ -3,10 +3,10 @@ import { View, Text, StyleSheet } from 'react-native';
 import { SunkenWrapper } from '@/ui';
 
 type StatisticModalProps = {
-  normalHighScore: number;
-  normalAverage: number;
-  hardHighScore: number;
-  hardAverage: number;
+  normalHighScore: number | string;
+  normalAverage: number | string;
+  hardHighScore: number | string;
+  hardAverage: number | string;
 };
 
 export const StatisticModal = ({

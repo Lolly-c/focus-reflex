@@ -4,11 +4,11 @@ import { getAccessToken, getRefreshToken, saveTokens, removeTokens } from './tok
 import { authClient } from './authClient';
 import { API_BASE_URL } from '@env';
 
-export const API_BASE = 'https://4ad832d6761c.ngrok-free.app/api';
-// API_BASE_URL ||
-// (process.env.EXPO_PUBLIC_API_URL as string | undefined) ||
-// (process.env.API_URL as string | undefined) ||
-// 'http://localhost:3000/api';
+export const API_BASE =
+  API_BASE_URL ||
+  (process.env.EXPO_PUBLIC_API_URL as string | undefined) ||
+  (process.env.API_URL as string | undefined) ||
+  'http://localhost:3000/api';
 
 export const apiClient = axios.create({
   baseURL: API_BASE,
@@ -71,12 +71,12 @@ apiClient.interceptors.response.use(
 
       try {
         const refreshToken = await getRefreshToken();
-        console.log('%c jordan refreshToken', 'color: lime;', refreshToken);
         if (!refreshToken) throw new Error('No refresh token available');
 
-        const resp = await authClient.post('/auth/refresh', { refresh_token: refreshToken });
-        const newAccess = resp.data?.access_token;
-        const newRefresh = resp.data?.refresh_token ?? refreshToken;
+        const resp = await authClient.post('/auth/refresh', { refreshToken });
+
+        const newAccess = resp.data?.session?.access_token;
+        const newRefresh = resp.data?.session?.refresh_token ?? refreshToken;
 
         if (!newAccess) throw new Error('No access token in refresh response');
 

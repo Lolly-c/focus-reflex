@@ -11,3 +11,5 @@ export * from './CountdownOverlay';
 export * from './DotsLayer';
 export * from './DotView';
 export * from './BlocksLayer';
+export * from './GamesGrid';
+export * from './GameScoreCard';

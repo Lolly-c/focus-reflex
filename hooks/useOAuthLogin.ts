@@ -35,7 +35,7 @@ export const useOAuthLogin = () => {
         const authUrl = data.authUrl;
 
         const result = await WebBrowser.openAuthSessionAsync(authUrl);
-        console.log('%c jordan result', 'color: lime;', result);
+
         if (result.type !== 'success' || !result.url) {
           throw new Error('Authorization failed or cancelled');
         }

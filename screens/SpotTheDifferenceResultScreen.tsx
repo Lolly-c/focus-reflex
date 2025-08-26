@@ -1,9 +1,12 @@
+import { useEffect, useMemo } from 'react';
 import { Text, View } from 'react-native';
+import { parseISO, format } from 'date-fns';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper } from '@/ui';
 import { ReactionChart, ScreenHeader } from '@/components';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSaveSpotTheDifference, useSpotTheDifference } from '@/hooks/useGamesResults';
 
 export const SpotTheDifferenceResultScreen = () => {
   const { theme } = useThemeSwitcher();
@@ -13,6 +16,28 @@ export const SpotTheDifferenceResultScreen = () => {
     result?: string;
     average?: string;
   }>();
+
+  const { data: statsData, isLoading } = useSpotTheDifference(5);
+  const { mutate: saveGame } = useSaveSpotTheDifference();
+
+  useEffect(() => {
+    saveGame({ score: Number(result), lastGameAverageTime: Number(average) });
+  }, [result, saveGame]);
+
+  const gameData = useMemo(
+    () =>
+      isLoading
+        ? []
+        : (statsData
+            ?.filter((item) => item?.last_game_average_time != null)
+            .reverse()
+            .map((item) => +item.last_game_average_time!) ?? []),
+    [isLoading, statsData],
+  );
+
+  const bestValue = Math.max(...gameData);
+
+  const days = statsData?.map((item) => format(parseISO(item.date), 'EEE'));
 
   return (
     <GradientScreenWrapper theme={theme} scrollable={false}>
@@ -35,14 +60,9 @@ export const SpotTheDifferenceResultScreen = () => {
 
         <View className="pt-6">
           <Text className=" text-xl font-bold dark:text-white">Your reaction progress:</Text>
-          <Text className="text-3xl font-[900] text-primary-500">2s</Text>
+          <Text className="text-3xl font-[900] text-primary-500">{bestValue || 0}s</Text>
           <View className="py-16">
-            <ReactionChart
-              data={[2, 1.9, 1.6, 2.2, +average || 0.5]}
-              theme={theme}
-              pointYOffset={15}
-              reverse
-            />
+            <ReactionChart data={gameData} theme={theme} toFixed={2} daysLabels={days} reverse />
           </View>
 
           <Button

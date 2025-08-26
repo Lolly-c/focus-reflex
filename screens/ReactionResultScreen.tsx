@@ -1,17 +1,87 @@
 import { Text, View } from 'react-native';
+import { useEffect, useMemo } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { parseISO, subDays, format } from 'date-fns';
 
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper } from '@/ui';
-import { LightRow, ReactionChart, ScreenHeader } from '@/components';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ReactionChart, ScreenHeader } from '@/components';
+import {
+  useReactionTest,
+  useSaveReactionTest,
+  useReactionTestStats,
+} from '@/hooks/useGamesResults';
 
 export const ReactionResultScreen = () => {
   const { theme } = useThemeSwitcher();
   const router = useRouter();
 
-  const { result = 1.93 } = useLocalSearchParams<{
-    result?: string;
-  }>();
+  const { data, isLoading, refetch } = useReactionTest(5);
+  const { mutate: saveReaction } = useSaveReactionTest();
+  const { data: statsData, refetch: statsRefetch } = useReactionTestStats();
+  const { result } = useLocalSearchParams<{ result?: string }>();
+
+  useEffect(() => {
+    if (result) {
+      saveReaction(
+        { time: Number(result) },
+        {
+          onSuccess: () => {
+            refetch();
+            statsRefetch();
+          },
+        },
+      );
+    } else {
+      refetch();
+      statsRefetch();
+    }
+  }, [result, saveReaction, refetch, statsRefetch]);
+
+  const gameData = useMemo(
+    () =>
+      isLoading
+        ? []
+        : (data
+            ?.filter((item) => item?.time != null)
+            .reverse()
+            .map((item) => item.time) ?? []),
+    [isLoading, data],
+  );
+
+  const statsGameData = useMemo(
+    () =>
+      isLoading
+        ? [1]
+        : (statsData
+            ?.filter((item) => item?.time != null)
+            .reverse()
+            .map((item) => item.time) ?? [1]),
+    [isLoading, statsData],
+  );
+
+  const buildDaysLabels = (): string[] => {
+    if (!statsData?.length) return [];
+
+    const valid = statsData.filter((item) => item.time != null);
+    if (valid.length === 0) return [];
+
+    if (valid.length === 1) {
+      const onlyItem = valid[0];
+      const date = parseISO(onlyItem.date);
+      const prevDate = subDays(date, 1);
+      return [format(prevDate, 'EEE'), onlyItem.dayName];
+    }
+
+    return valid.map((item) => item.dayName);
+  };
+
+  const bestTime = useMemo(() => {
+    if (gameData.length > 0) {
+      return Math.round(Math.min(...gameData) * 100) / 100;
+    }
+    return result ? Math.round(Number(result) * 100) / 100 : 0;
+  }, [gameData, result]);
 
   return (
     <GradientScreenWrapper theme={theme} scrollable={false}>
@@ -24,10 +94,18 @@ export const ReactionResultScreen = () => {
         </View>
 
         <View className="pt-6">
-          <Text className=" text-xl font-bold dark:text-white">Your reaction progress:</Text>
-          <Text className="text-3xl font-[900] text-primary-500">2s</Text>
+          <Text className="text-xl font-bold dark:text-white">Your reaction progress:</Text>
+          <Text className="text-3xl font-[900] text-primary-500">{bestTime}s</Text>
+
           <View className="py-16">
-            <ReactionChart data={[0, 0.2, 0.6, 1, +result || 0.5]} theme={theme} reverse />
+            <ReactionChart
+              data={statsGameData as number[]}
+              theme={theme}
+              reverse
+              toFixed={2}
+              daysLabels={buildDaysLabels()}
+              pointYOffset={12}
+            />
           </View>
 
           <Button
