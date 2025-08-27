@@ -1,15 +1,50 @@
-import { useRef, useState } from 'react';
-import { Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import BottomSheet from '@gorhom/bottom-sheet';
 
 import { useThemeSwitcher } from '@/context/ThemeContext';
-import { GradientScreenWrapper, Icon, ShadowPressable, AccordionCard, GlassModal } from '@/ui';
-import { ScreenHeader, StatisticModal, ReactionChart, HighRateModal } from '@/components';
+import { GradientScreenWrapper, AccordionCard, GlassModal } from '@/ui';
+import {
+  ScreenHeader,
+  StatisticModal,
+  ReactionChart,
+  HighRateModal,
+  GamesGrid,
+  GameScoreCard,
+} from '@/components';
+import {
+  useRapidFire,
+  useReactionTest,
+  useReactionTestStats,
+  useSpotTheDifference,
+} from '@/hooks/useGamesResults';
+import { safeMax } from '@/utils/math';
+import { buildDaysLabels, extractScores } from '@/utils/games';
 
 export const HomeScreen = () => {
   const { theme } = useThemeSwitcher();
   const router = useRouter();
+
+  const {
+    data: rapidFireData,
+    isLoading: rapidFireLoading,
+    refetch: rapidFireRefetch,
+  } = useRapidFire(5);
+
+  const {
+    data: spotTheDifferenceData,
+    isLoading: spotTheDifferenceLoading,
+    refetch: spotTheDifferenceRefetch,
+  } = useSpotTheDifference(5);
+
+  const { data: reactionData, isLoading: reactionLoading, refetch } = useReactionTest(5);
+  const {
+    data: statsData,
+    refetch: statsRefetch,
+    isLoading: statsLoading,
+  } = useReactionTestStats();
+
   const bottomSheetRef = useRef<BottomSheet>(null);
   const bottomSheetHighRateRef = useRef<BottomSheet>(null);
 
@@ -17,33 +52,72 @@ export const HomeScreen = () => {
   const [isOpenHighRateModal, setIsOpenHighRateModal] = useState(false);
   const [isOpenChart, setOpenChart] = useState(false);
 
-  const toggleBottomSheet = () => {
-    setIsOpenModal(true);
+  const statsGameData = useMemo(
+    () =>
+      statsLoading
+        ? [1]
+        : (statsData
+            ?.filter((item) => item?.time != null)
+            .reverse()
+            .map((item) => item.time) ?? [1]),
+    [statsLoading, statsData],
+  );
 
-    if (bottomSheetRef.current?.expand) {
-      bottomSheetRef.current?.snapToIndex(0);
-      if (bottomSheetHighRateRef.current?.close) {
-        bottomSheetHighRateRef.current.close();
-      }
-    }
-    if (bottomSheetRef.current?.close) {
-      bottomSheetRef.current.close();
+  const reactionGameData = useMemo(
+    () =>
+      reactionLoading
+        ? []
+        : (reactionData
+            ?.filter((item) => item?.time != null)
+            .reverse()
+            .map((item) => item.time) ?? []),
+    [reactionLoading, reactionData],
+  );
+
+  const bestReactionTime = useMemo(
+    () => (reactionGameData.length ? Math.min(...reactionGameData) : 0),
+    [reactionGameData],
+  );
+
+  const handleOpenBottomSheet = (target: 'rapid' | 'spot') => {
+    if (target === 'rapid') {
+      setIsOpenModal(true);
+      bottomSheetRef.current?.snapToIndex?.(0);
+      bottomSheetHighRateRef.current?.close?.();
+    } else {
+      setIsOpenHighRateModal(true);
+      bottomSheetHighRateRef.current?.snapToIndex?.(0);
+      bottomSheetRef.current?.close?.();
     }
   };
 
-  const toggleBottomHighRateSheet = () => {
-    setIsOpenHighRateModal(true);
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+      statsRefetch();
+      rapidFireRefetch();
+      spotTheDifferenceRefetch();
+    }, [refetch, statsRefetch, rapidFireRefetch, spotTheDifferenceRefetch]),
+  );
 
-    if (bottomSheetHighRateRef.current?.expand) {
-      bottomSheetHighRateRef.current?.snapToIndex(0);
-      if (bottomSheetRef.current?.close) {
-        bottomSheetRef.current.close();
-      }
-    }
-    if (bottomSheetHighRateRef.current?.close) {
-      bottomSheetHighRateRef.current.close();
-    }
-  };
+  const rapidFireScores = useMemo(
+    () => (rapidFireLoading ? [] : extractScores(rapidFireData)),
+    [rapidFireLoading, rapidFireData],
+  );
+
+  const rapidFireHardScores = useMemo(
+    () => (rapidFireLoading ? [] : extractScores(rapidFireData, true)),
+    [rapidFireLoading, rapidFireData],
+  );
+
+  const spotTheDifferenceScores = useMemo(
+    () => (spotTheDifferenceLoading ? [] : extractScores(spotTheDifferenceData)),
+    [spotTheDifferenceLoading, spotTheDifferenceData],
+  );
+
+  const bestRapidFire = safeMax(rapidFireScores);
+  const bestRapidFireHard = safeMax(rapidFireHardScores);
+  const bestSpotTheDifference = safeMax(spotTheDifferenceScores);
 
   return (
     <>
@@ -56,148 +130,47 @@ export const HomeScreen = () => {
           showRightButton
           rightIconName="Setting"
           onRightPress={() => router.push('/settings')}
-          className="mb-10 "
+          className="mb-10"
         />
+
         <View className="px-4">
           <AccordionCard
             theme={theme}
             open={isOpenChart}
             setOpen={setOpenChart}
             title="Your reaction:"
-            subTitle="1.93s"
+            subTitle={`${bestReactionTime.toFixed(2)}s`}
             heightCollapse={200}
           >
             <View className="pt-6">
-              <ReactionChart data={[0, 2, 6, 4, 5]} theme={theme} />
+              <ReactionChart
+                data={statsGameData.length ? (statsGameData as number[]) : [0, 2, 6, 4, 5]}
+                theme={theme}
+                toFixed={2}
+                daysLabels={buildDaysLabels(statsData)}
+                reverse
+                pointYOffset={12}
+              />
             </View>
           </AccordionCard>
         </View>
 
         <View className="flex-row flex-wrap px-4 pt-2">
-          <View className="w-1/2 p-2">
-            <ShadowPressable className="!h-64" onPress={toggleBottomSheet}>
-              <View className="h-full items-center justify-between gap-4">
-                <View className="items-center gap-4">
-                  <Icon name="Flash" size={48} color={'#2FB8FF'} />
-                  <View>
-                    <Text className="text-center text-xl font-semibold dark:text-white">
-                      Rapid Fire
-                    </Text>
-                    <Text className="text-center text-xl font-semibold dark:text-white">
-                      High Score:
-                    </Text>
-                  </View>
-                </View>
-                <Text className="text-center text-3xl font-extrabold text-primary-500">25</Text>
-              </View>
-            </ShadowPressable>
-          </View>
-
-          <View className="w-1/2 p-2">
-            <ShadowPressable className="!h-64" onPress={toggleBottomHighRateSheet}>
-              <View className="h-full items-center justify-between gap-4">
-                <View className="items-center gap-4">
-                  <Icon name="Cube" size={48} color={'#2FB8FF'} />
-                  <View>
-                    <Text className="text-center text-xl font-semibold dark:text-white">
-                      Spot the Difference
-                    </Text>
-                    <Text className="text-center text-xl font-semibold dark:text-white">
-                      High Score:
-                    </Text>
-                  </View>
-                </View>
-                <Text className="text-center text-3xl font-extrabold text-primary-500">45</Text>
-              </View>
-            </ShadowPressable>
-          </View>
+          <GameScoreCard
+            iconName="Flash"
+            title="Rapid Fire"
+            score={bestRapidFire}
+            onPress={() => handleOpenBottomSheet('rapid')}
+          />
+          <GameScoreCard
+            iconName="Cube"
+            title="Spot the Difference"
+            score={bestSpotTheDifference}
+            onPress={() => handleOpenBottomSheet('spot')}
+          />
         </View>
 
-        <View className="flex-row flex-wrap px-4 pt-2">
-          <View className="w-full pb-4 pt-2">
-            <Text className="text-center text-3xl font-extrabold text-dark-gray-500 dark:text-white">
-              Games
-            </Text>
-          </View>
-          <View className="w-1/2 p-2">
-            <ShadowPressable className="!h-48 !w-full" onPress={() => router.push('/reaction')}>
-              <View className="w-full flex-row items-center justify-between gap-1 pb-3">
-                <View className="h-9 w-9 items-center gap-4 rounded-full bg-dark-text-disabled" />
-                <View className="h-9 w-9 items-center gap-4 rounded-full bg-dark-text-disabled" />
-                <View className="h-9 w-9 items-center gap-4 rounded-full bg-dark-text-disabled" />
-                <View className="h-9 w-9 items-center gap-4 rounded-full bg-dark-text-disabled" />
-              </View>
-
-              <View className="w-full flex-row items-center justify-between gap-1">
-                <View className="h-9 w-9 items-center gap-4 rounded-full bg-interactive-danger-light" />
-                <View className="h-9 w-9 items-center gap-4 rounded-full bg-interactive-danger-light" />
-                <View className="h-9 w-9 items-center gap-4 rounded-full bg-interactive-danger-light" />
-                <View className="h-9 w-9 items-center gap-4 rounded-full bg-interactive-danger-light" />
-              </View>
-            </ShadowPressable>
-            <View className="w-full flex-row items-center justify-center gap-1 pb-3">
-              <Text className="mt-4 text-center text-xl font-extrabold text-dark-gray-500 dark:text-white">
-                Reaction Test
-              </Text>
-            </View>
-          </View>
-          <View className="w-1/2 p-2">
-            <ShadowPressable className="!h-48" onPress={() => router.push('/rapid-fire')}>
-              <View className="w-full flex-row items-center justify-between gap-1 pb-3">
-                <View className="h-11 w-11 items-center gap-4 rounded-full bg-dark-text-disabled" />
-                <View className="h-11 w-11 items-center gap-4 rounded-full bg-dark-text-disabled" />
-                <View className="h-11 w-11 items-center gap-4 rounded-full bg-dark-text-disabled" />
-              </View>
-              <View className="w-full flex-row items-center justify-between gap-1 pb-3">
-                <View className="h-11 w-11 items-center gap-4 rounded-full bg-primary-500" />
-                <View className="h-11 w-11 items-center gap-4 rounded-full bg-dark-text-disabled" />
-                <View className="h-11 w-11 items-center gap-4 rounded-full bg-dark-text-disabled" />
-              </View>
-              <View className="w-full flex-row items-center justify-between gap-1 pb-3">
-                <View className="h-11 w-11 items-center gap-4 rounded-full bg-dark-text-disabled" />
-                <View className="h-11 w-11 items-center gap-4 rounded-full bg-dark-text-disabled" />
-                <View className="h-11 w-11 items-center gap-4 rounded-full bg-dark-text-disabled" />
-              </View>
-            </ShadowPressable>
-            <View className="w-full flex-row items-center justify-center gap-1 pb-3">
-              <Text className="mt-4 text-center text-xl font-extrabold text-dark-gray-500 dark:text-white">
-                Rapid Fire
-              </Text>
-            </View>
-          </View>
-
-          <View className="w-1/2 p-2">
-            <ShadowPressable
-              className="!h-48 justify-between gap-4"
-              onPress={() => router.push('/precision-drop')}
-            >
-              <View className="items-center gap-4">
-                <View className="h-6 w-6 items-center gap-4 rounded-full bg-warning-400" />
-                <View className="h-6 w-6 items-center gap-4 rounded-full bg-warning-400" />
-              </View>
-              <View className="w-full flex-row justify-between gap-4 px-2 pt-4">
-                <View className="h-10 w-16 items-center gap-4 rounded-full bg-dark-text-disabled" />
-                <View className="h-10 w-16 items-center gap-4 rounded-full bg-dark-text-disabled" />
-              </View>
-            </ShadowPressable>
-            <View className="w-full flex-row items-center justify-center gap-1 pb-3">
-              <Text className="mt-4 text-center text-xl font-extrabold text-dark-gray-500 dark:text-white">
-                Precision Drop
-              </Text>
-            </View>
-          </View>
-
-          <View className="w-1/2 p-2">
-            <ShadowPressable className="!h-48" onPress={() => router.push('/spot-difference')}>
-              <Icon name="SpotGame" size={104} />
-            </ShadowPressable>
-            <View className="w-full flex-row items-center justify-center gap-1 pb-3">
-              <Text className="mt-4 text-center text-xl font-extrabold text-dark-gray-500 dark:text-white">
-                Spot the Difference
-              </Text>
-            </View>
-          </View>
-        </View>
+        <GamesGrid router={router} theme={theme} />
       </GradientScreenWrapper>
 
       <GlassModal
@@ -207,7 +180,10 @@ export const HomeScreen = () => {
         isOpen={isOpenHighRateModal}
         onClose={() => setIsOpenHighRateModal(false)}
       >
-        <HighRateModal highScore={25} average={150} />
+        <HighRateModal
+          highScore={bestSpotTheDifference || '-'}
+          average={spotTheDifferenceData?.[0]?.last_game_average_time || '-'}
+        />
       </GlassModal>
 
       <GlassModal
@@ -218,10 +194,10 @@ export const HomeScreen = () => {
         onClose={() => setIsOpenModal(false)}
       >
         <StatisticModal
-          normalHighScore={25}
-          normalAverage={150}
-          hardHighScore={45}
-          hardAverage={150}
+          normalHighScore={bestRapidFire || '-'}
+          normalAverage={rapidFireData?.[0]?.lastGameAverageTime || '-'}
+          hardHighScore={bestRapidFireHard || '-'}
+          hardAverage={rapidFireData?.[0]?.hardMode?.lastGameAverageTime || '-'}
         />
       </GlassModal>
     </>

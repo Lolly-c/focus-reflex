@@ -1,8 +1,8 @@
 import { View, Text, StyleSheet } from 'react-native';
 
 type HighRateModalProps = {
-  highScore: number;
-  average: number;
+  highScore: number | string;
+  average: number | string;
 };
 
 export const HighRateModal = ({ highScore, average }: HighRateModalProps) => {

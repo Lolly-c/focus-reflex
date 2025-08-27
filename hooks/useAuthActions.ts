@@ -4,7 +4,6 @@ import { login as loginApi } from '@/api/authApi';
 import { useAuth } from '@/context/AuthProvider';
 import axios from 'axios';
 import { API_BASE } from '@/api/clients';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 const ACCESS_KEY_RESET_PASSWORD = 'accessTokenResetPassword';
 

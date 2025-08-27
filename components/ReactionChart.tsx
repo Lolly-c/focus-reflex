@@ -1,6 +1,6 @@
-import React from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Path, Circle, Defs, LinearGradient, Stop, Text as SvgText } from 'react-native-svg';
+import { format } from 'date-fns';
 
 import { SunkenWrapper } from '@/ui';
 
@@ -12,6 +12,7 @@ type ReactionChartProps = {
   theme: 'light' | 'dark';
   toFixed?: number;
   reverse?: boolean;
+  daysLabels?: string[];
 };
 
 export const ReactionChart = ({
@@ -22,6 +23,7 @@ export const ReactionChart = ({
   theme,
   toFixed = 1,
   reverse = false,
+  daysLabels,
 }: ReactionChartProps) => {
   const normalizedData = data.length === 1 ? [0, data[0]] : data;
   const labelWidth = width * 0.1;
@@ -29,20 +31,27 @@ export const ReactionChart = ({
   const maxValue = Math.max(...normalizedData);
   const minValue = Math.min(...normalizedData);
 
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const now = new Date();
-  const lastFiveDays = Array.from({ length: 5 }, (_, i) => {
-    const d = new Date(now);
-    d.setDate(now.getDate() - (4 - i));
-    return days[d.getDay() === 0 ? 6 : d.getDay() - 1];
-  });
+
+  const lastDays = daysLabels?.length
+    ? daysLabels.slice(-normalizedData.length)
+    : Array.from({ length: normalizedData.length }, (_, i) => {
+        const d = new Date(now);
+        d.setDate(now.getDate() - (normalizedData.length - 1 - i));
+        return format(d, 'EEE');
+      });
 
   const points = normalizedData.map((v, i) => {
-    const x = labelWidth + (i / (normalizedData.length - 1)) * (chartWidth - 20);
+    const x = labelWidth + (i / (normalizedData.length - 1)) * (chartWidth - 15);
 
-    const y = reverse
-      ? ((v - minValue) / (maxValue - minValue)) * (height - 40) + pointYOffset
-      : height - ((v - minValue) / (maxValue - minValue)) * (height - 40) - pointYOffset;
+    let y: number;
+    if (maxValue === minValue) {
+      y = height / 2;
+    } else {
+      y = reverse
+        ? ((v - minValue) / (maxValue - minValue)) * (height - 40) + pointYOffset
+        : height - ((v - minValue) / (maxValue - minValue)) * (height - 40) - pointYOffset;
+    }
 
     return { x, y };
   });
@@ -50,7 +59,7 @@ export const ReactionChart = ({
   const pathData = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
 
   return (
-    <View className="relative -mt-4 items-center">
+    <View className="relative -mt-4 items-center px-8">
       <Svg width={width} height={height + 20}>
         <Defs>
           <LinearGradient id="lineGradient" x1="0" y1="0" x2="0" y2="1">
@@ -81,7 +90,7 @@ export const ReactionChart = ({
             fill={theme === 'dark' ? '#fff' : '#202122'}
             textAnchor="middle"
           >
-            {lastFiveDays[i] ?? ''}
+            {lastDays[i] ?? ''}
           </SvgText>
         ))}
       </Svg>
@@ -93,18 +102,18 @@ export const ReactionChart = ({
           : maxValue - ((maxValue - minValue) / 3) * i;
 
         return (
-          <View className="absolute w-full pt-1" key={i}>
+          <View className="absolute w-full pl-2 pt-1" key={i}>
             <Text
               className="absolute text-dark-gray-800 dark:text-white"
-              style={{ top: y, left: 0 }}
+              style={{ top: y, left: -20 }}
             >
               {value.toFixed(toFixed)}
             </Text>
             <SunkenWrapper
               level={2}
               size={12}
-              className="absolute !-z-50 !w-[90%] dark:!bg-[#202122]"
-              style={{ top: y + 4, right: 0 }}
+              className="absolute !-z-50 !w-[95%] dark:!bg-[#202122]"
+              style={{ top: y + 2, right: 0 }}
               theme={theme}
             />
           </View>

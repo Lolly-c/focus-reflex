@@ -1,9 +1,12 @@
+import { useEffect, useMemo } from 'react';
 import { Text, View } from 'react-native';
+import { parseISO, format } from 'date-fns';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper } from '@/ui';
 import { ReactionChart, ScreenHeader } from '@/components';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRapidFire, useSaveRapidFire } from '@/hooks/useGamesResults';
 
 export const RapidFireResultScreen = () => {
   const { theme } = useThemeSwitcher();
@@ -24,6 +27,50 @@ export const RapidFireResultScreen = () => {
   const goBack = () => {
     router.replace('/rapid-fire');
   };
+
+  const { data: statsData, isLoading } = useRapidFire(5);
+  const { mutate: saveGame } = useSaveRapidFire();
+
+  useEffect(() => {
+    const dataSave = {
+      score: Number(result),
+      lastGameAverageTime: isHardMode === 'true' ? null : Number(avgReactionTime),
+      hardMode:
+        isHardMode === 'true'
+          ? {
+              score: Number(result),
+              lastGameAverageTime: Number(avgReactionTime),
+            }
+          : undefined,
+    };
+    saveGame(dataSave);
+  }, [result, saveGame]);
+
+  const gameData = useMemo(
+    () =>
+      isLoading
+        ? []
+        : (statsData
+            ?.filter((item) => item?.score != null)
+            .reverse()
+            .map((item) => +item.score!) ?? []),
+    [isLoading, statsData],
+  );
+
+  const gameDataHard = useMemo(
+    () =>
+      isLoading
+        ? []
+        : (statsData
+            ?.filter((item) => item?.hardMode?.score != null)
+            .reverse()
+            .map((item) => +item.hardMode?.score!) ?? []),
+    [isLoading, statsData],
+  );
+  const bestValue = Math.max(...gameData);
+  const bestHardValue = Math.max(...gameDataHard);
+
+  const days = statsData?.map((item) => format(parseISO(item.date), 'EEE'));
 
   return (
     <GradientScreenWrapper theme={theme} scrollable={false}>
@@ -54,9 +101,22 @@ export const RapidFireResultScreen = () => {
 
         <View className="pt-6">
           <Text className=" text-xl font-bold dark:text-white">Your streak progress:</Text>
-          <Text className="text-3xl font-[900] text-primary-500">10</Text>
+          {isHardMode === 'true' ? (
+            <Text className="text-3xl font-[900] text-primary-500">
+              {bestHardValue <= 0 ? 0 : bestHardValue || 10}{' '}
+            </Text>
+          ) : (
+            <Text className="text-3xl font-[900] text-primary-500">
+              {bestValue <= 0 ? 0 : bestValue || 10}{' '}
+            </Text>
+          )}
           <View className="py-16">
-            <ReactionChart data={[5, 10, 8, 14, +result || 0.5]} theme={theme} toFixed={0} />
+            <ReactionChart
+              data={isHardMode === 'true' ? gameDataHard : gameData}
+              theme={theme}
+              toFixed={0}
+              daysLabels={days}
+            />
           </View>
 
           <Button text="Start Over" onPress={goBack} theme={theme} fullWidth fontSize={24} />

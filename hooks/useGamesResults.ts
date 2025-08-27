@@ -1,0 +1,71 @@
+import { useQuery, useMutation } from '@tanstack/react-query';
+import {
+  getReactionTest,
+  saveReactionTest,
+  getReactionTestStats,
+  getRapidFire,
+  saveRapidFire,
+  getPrecisionDrop,
+  savePrecisionDrop,
+  getSpotTheDifference,
+  saveSpotTheDifference,
+} from '../api/services/games';
+import { queryClient } from '../api/queryClient';
+
+// ==== Reaction Test ====
+export const useReactionTest = (limit = 10, offset = 0) =>
+  useQuery({
+    queryKey: ['reaction-test', limit, offset],
+    queryFn: () => getReactionTest(limit, offset),
+  });
+
+export const useSaveReactionTest = () =>
+  useMutation({
+    mutationFn: saveReactionTest,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['reaction-test'] }),
+  });
+
+export const useReactionTestStats = () =>
+  useQuery({
+    queryKey: ['reaction-test-stats'],
+    queryFn: getReactionTestStats,
+  });
+
+// ==== Rapid Fire ====
+export const useRapidFire = (limit = 10, offset = 0) =>
+  useQuery({
+    queryKey: ['rapid-fire', limit, offset],
+    queryFn: () => getRapidFire(limit, offset),
+  });
+
+export const useSaveRapidFire = () =>
+  useMutation({
+    mutationFn: saveRapidFire,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['rapid-fire'] }),
+  });
+
+// ==== Precision Drop ====
+export const usePrecisionDrop = (limit = 10, offset = 0) =>
+  useQuery({
+    queryKey: ['precision-drop', limit, offset],
+    queryFn: () => getPrecisionDrop(limit, offset),
+  });
+
+export const useSavePrecisionDrop = () =>
+  useMutation({
+    mutationFn: savePrecisionDrop,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['precision-drop'] }),
+  });
+
+// ==== Spot the Difference ====
+export const useSpotTheDifference = (limit = 10, offset = 0) =>
+  useQuery({
+    queryKey: ['spot-the-difference', limit, offset],
+    queryFn: () => getSpotTheDifference(limit, offset),
+  });
+
+export const useSaveSpotTheDifference = () =>
+  useMutation({
+    mutationFn: saveSpotTheDifference,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['spot-the-difference'] }),
+  });
