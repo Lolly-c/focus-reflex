@@ -6,9 +6,12 @@ import { DotType } from '@/screens/PrecisionDropGameScreen';
 export const NUM_SEGMENTS = 6;
 export const DOT_RADIUS = 25;
 export const BLOCK_HEIGHT = 68;
-export const FALL_SPEED = 220;
-export const SPAWN_INTERVAL = 800;
+export const INITIAL_FALL_SPEED = 220;
+export const SPAWN_INTERVAL = 1200;
 export const REPAINT_FPS = 80;
+
+export const SPEED_INCREMENT_EVERY = 5;
+export const SPEED_INCREMENT = 50;
 
 export const usePrecisionDropGame = (fieldWidth: number, fieldHeight: number) => {
   const router = useRouter();
@@ -25,6 +28,8 @@ export const usePrecisionDropGame = (fieldWidth: number, fieldHeight: number) =>
   const gameOverRef = useRef(gameOver);
   const pausedRef = useRef(paused);
   const gameOverTimeoutRef = useRef<number | null>(null);
+
+  const fallSpeedRef = useRef(INITIAL_FALL_SPEED);
 
   const lastSpawn = useRef<number>(0);
   const lastTs = useRef<number>(0);
@@ -84,7 +89,7 @@ export const usePrecisionDropGame = (fieldWidth: number, fieldHeight: number) =>
 
         for (const d of dotsRef.current) {
           if (d.status !== 'falling') continue;
-          d.y += FALL_SPEED * dt;
+          d.y += fallSpeedRef.current * dt;
 
           if (!d.passedGate) {
             const col = Math.floor(d.x / segmentWidth);
@@ -108,7 +113,17 @@ export const usePrecisionDropGame = (fieldWidth: number, fieldHeight: number) =>
           }
 
           if (d.passedGate && d.y - d.r > fieldHeight) {
-            if (!gameOverRef.current) setScore((v) => v + 1);
+            if (!gameOverRef.current) {
+              setScore((v) => {
+                const newScore = v + 1;
+
+                if (newScore % SPEED_INCREMENT_EVERY === 0) {
+                  fallSpeedRef.current += SPEED_INCREMENT;
+                }
+
+                return newScore;
+              });
+            }
             d.status = 'scored';
           }
         }
@@ -147,6 +162,7 @@ export const usePrecisionDropGame = (fieldWidth: number, fieldHeight: number) =>
     setPattern(0);
     lastTs.current = 0;
     lastSpawn.current = 0;
+    fallSpeedRef.current = INITIAL_FALL_SPEED;
   }, []);
 
   const onPause = useCallback(() => {
