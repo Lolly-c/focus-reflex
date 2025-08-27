@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { parseISO, format } from 'date-fns';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -30,7 +30,6 @@ export const SpotTheDifferenceResultScreen = () => {
         ? []
         : (statsData
             ?.filter((item) => item?.last_game_average_time != null)
-            .reverse()
             .map((item) => +item.last_game_average_time!) ?? []),
     [isLoading, statsData],
   );
@@ -59,12 +58,25 @@ export const SpotTheDifferenceResultScreen = () => {
         )}
 
         <View className="pt-6">
-          <Text className=" text-xl font-bold dark:text-white">Your reaction progress:</Text>
-          <Text className="text-3xl font-[900] text-primary-500">{bestValue || 0}s</Text>
-          <View className="py-16">
-            <ReactionChart data={gameData} theme={theme} toFixed={2} daysLabels={days} reverse />
-          </View>
-
+          {gameData?.length ? (
+            <>
+              <Text className=" text-xl font-bold dark:text-white">Your reaction progress:</Text>
+              <Text className="text-3xl font-[900] text-primary-500">{bestValue || 0}s</Text>
+              <View className="py-16">
+                <ReactionChart
+                  data={gameData}
+                  theme={theme}
+                  toFixed={2}
+                  daysLabels={days}
+                  reverse
+                />
+              </View>
+            </>
+          ) : (
+            <View className="mb-40 flex-1 items-center justify-center">
+              <ActivityIndicator size="large" color={'#2FB8FF'} />
+            </View>
+          )}
           <Button
             text="Start Over"
             onPress={() => router.back()}
