@@ -8,7 +8,7 @@ import { ScreenHeader } from '@/components';
 import { useStopwatch } from '@/hooks/useStopwatch';
 import { generateRound } from '@/utils/spotTheDifference/gameEngine';
 
-export type Shape = 'arrow' | 'circle' | 'square';
+export type Shape = 'arrow';
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
 export type CellModel = {
@@ -196,24 +196,6 @@ export const SpotTheDifferenceGameScreen = () => {
                       name={iconNameByDir[cell.direction]}
                       size={22}
                       color={isHighlighted ? '#FFFFFF' : (cell.color ?? '#2FB8FF')}
-                    />
-                  )}
-
-                  {cell.shape === 'circle' && (
-                    <View
-                      className="h-7 w-7 rounded-full"
-                      style={{
-                        backgroundColor: isHighlighted ? '#FFFFFF' : (cell.color ?? '#2FB8FF'),
-                      }}
-                    />
-                  )}
-
-                  {cell.shape === 'square' && (
-                    <View
-                      className="h-7 w-7 rounded-sm"
-                      style={{
-                        backgroundColor: isHighlighted ? '#FFFFFF' : (cell.color ?? '#2FB8FF'),
-                      }}
                     />
                   )}
                 </Pressable>

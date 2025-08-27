@@ -4,8 +4,8 @@ import { useEffect } from 'react';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 type AnimatedLightProps = {
-  x: number;
-  y: number;
+  x?: number;
+  y?: number;
   state: LightState;
   trigger: number;
 };
