@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { Text, View, ActivityIndicator } from 'react-native';
 import { useEffect, useMemo } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { parseISO, subDays, format } from 'date-fns';
@@ -18,7 +18,11 @@ export const ReactionResultScreen = () => {
 
   const { data, isLoading, refetch } = useReactionTest(5);
   const { mutate: saveReaction } = useSaveReactionTest();
-  const { data: statsData, refetch: statsRefetch } = useReactionTestStats();
+  const {
+    data: statsData,
+    isLoading: statsLoading,
+    refetch: statsRefetch,
+  } = useReactionTestStats();
   const { result } = useLocalSearchParams<{ result?: string }>();
 
   useEffect(() => {
@@ -40,24 +44,16 @@ export const ReactionResultScreen = () => {
 
   const gameData = useMemo(
     () =>
-      isLoading
-        ? []
-        : (data
-            ?.filter((item) => item?.time != null)
-            .reverse()
-            .map((item) => item.time) ?? []),
+      isLoading ? [] : (data?.filter((item) => item?.time != null).map((item) => item.time) ?? []),
     [isLoading, data],
   );
 
   const statsGameData = useMemo(
     () =>
-      isLoading
-        ? [1]
-        : (statsData
-            ?.filter((item) => item?.time != null)
-            .reverse()
-            .map((item) => item.time) ?? [1]),
-    [isLoading, statsData],
+      statsLoading
+        ? []
+        : (statsData?.filter((item) => item?.time != null).map((item) => item.time) ?? []),
+    [statsLoading, statsData],
   );
 
   const buildDaysLabels = (): string[] => {
@@ -94,20 +90,27 @@ export const ReactionResultScreen = () => {
         </View>
 
         <View className="pt-6">
-          <Text className="text-xl font-bold dark:text-white">Your reaction progress:</Text>
-          <Text className="text-3xl font-[900] text-primary-500">{bestTime}s</Text>
+          {statsGameData.length > 0 ? (
+            <>
+              <Text className="text-xl font-bold dark:text-white">Your reaction progress:</Text>
+              <Text className="text-3xl font-[900] text-primary-500">{bestTime}s</Text>
 
-          <View className="py-16">
-            <ReactionChart
-              data={statsGameData as number[]}
-              theme={theme}
-              reverse
-              toFixed={2}
-              daysLabels={buildDaysLabels()}
-              pointYOffset={12}
-            />
-          </View>
-
+              <View className="py-16">
+                <ReactionChart
+                  data={statsGameData as number[]}
+                  theme={theme}
+                  reverse
+                  toFixed={2}
+                  daysLabels={buildDaysLabels()}
+                  pointYOffset={12}
+                />
+              </View>
+            </>
+          ) : (
+            <View className="mb-40 flex-1 items-center justify-center">
+              <ActivityIndicator size="large" color={'#2FB8FF'} />
+            </View>
+          )}
           <Button
             text="Start Over"
             onPress={() => router.back()}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { parseISO, format } from 'date-fns';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -50,10 +50,7 @@ export const RapidFireResultScreen = () => {
     () =>
       isLoading
         ? []
-        : (statsData
-            ?.filter((item) => item?.score != null)
-            .reverse()
-            .map((item) => +item.score!) ?? []),
+        : (statsData?.filter((item) => item?.score != null).map((item) => +item.score!) ?? []),
     [isLoading, statsData],
   );
 
@@ -63,7 +60,6 @@ export const RapidFireResultScreen = () => {
         ? []
         : (statsData
             ?.filter((item) => item?.hardMode?.score != null)
-            .reverse()
             .map((item) => +item.hardMode?.score!) ?? []),
     [isLoading, statsData],
   );
@@ -100,25 +96,32 @@ export const RapidFireResultScreen = () => {
         </View>
 
         <View className="pt-6">
-          <Text className=" text-xl font-bold dark:text-white">Your streak progress:</Text>
-          {isHardMode === 'true' ? (
-            <Text className="text-3xl font-[900] text-primary-500">
-              {bestHardValue <= 0 ? 0 : bestHardValue || 10}{' '}
-            </Text>
+          {gameDataHard?.length || gameData?.length ? (
+            <>
+              <Text className=" text-xl font-bold dark:text-white">Your streak progress:</Text>
+              {isHardMode === 'true' ? (
+                <Text className="text-3xl font-[900] text-primary-500">
+                  {bestHardValue <= 0 ? 0 : bestHardValue || 10}{' '}
+                </Text>
+              ) : (
+                <Text className="text-3xl font-[900] text-primary-500">
+                  {bestValue <= 0 ? 0 : bestValue || 10}{' '}
+                </Text>
+              )}
+              <View className="py-16">
+                <ReactionChart
+                  data={isHardMode === 'true' ? gameDataHard : gameData}
+                  theme={theme}
+                  toFixed={0}
+                  daysLabels={days}
+                />
+              </View>
+            </>
           ) : (
-            <Text className="text-3xl font-[900] text-primary-500">
-              {bestValue <= 0 ? 0 : bestValue || 10}{' '}
-            </Text>
+            <View className="mb-40 flex-1 items-center justify-center">
+              <ActivityIndicator size="large" color={'#2FB8FF'} />
+            </View>
           )}
-          <View className="py-16">
-            <ReactionChart
-              data={isHardMode === 'true' ? gameDataHard : gameData}
-              theme={theme}
-              toFixed={0}
-              daysLabels={days}
-            />
-          </View>
-
           <Button text="Start Over" onPress={goBack} theme={theme} fullWidth fontSize={24} />
         </View>
       </View>

@@ -7,6 +7,7 @@ import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper } from '@/ui';
 import { ReactionChart, ScreenHeader } from '@/components';
 import { usePrecisionDrop, useSavePrecisionDrop } from '@/hooks/useGamesResults';
+import { ActivityIndicator } from 'react-native';
 
 export const PrecisionDropResultScreen = () => {
   const { theme } = useThemeSwitcher();
@@ -31,10 +32,7 @@ export const PrecisionDropResultScreen = () => {
     () =>
       isLoading
         ? []
-        : (statsData
-            ?.filter((item) => item?.score != null)
-            .reverse()
-            .map((item) => item.score) ?? []),
+        : (statsData?.filter((item) => item?.score != null).map((item) => item.score) ?? []),
     [isLoading, statsData],
   );
 
@@ -53,12 +51,19 @@ export const PrecisionDropResultScreen = () => {
         </View>
 
         <View className="pt-6">
-          <Text className=" text-xl font-bold dark:text-white">Your streak progress:</Text>
-          <Text className="text-3xl font-[900] text-primary-500">{bestValue || 10}</Text>
-          <View className="py-16">
-            <ReactionChart data={gameData} theme={theme} toFixed={0} daysLabels={days} />
-          </View>
-
+          {gameData?.length ? (
+            <>
+              <Text className=" text-xl font-bold dark:text-white">Your streak progress:</Text>
+              <Text className="text-3xl font-[900] text-primary-500">{bestValue || 10}</Text>
+              <View className="py-16">
+                <ReactionChart data={gameData} theme={theme} toFixed={0} daysLabels={days} />
+              </View>
+            </>
+          ) : (
+            <View className="mb-40 flex-1 items-center justify-center">
+              <ActivityIndicator size="large" color={'#2FB8FF'} />
+            </View>
+          )}
           <Button text="Start Over" onPress={goBack} theme={theme} fullWidth fontSize={24} />
         </View>
       </View>

@@ -7,11 +7,17 @@ export const NUM_SEGMENTS = 6;
 export const DOT_RADIUS = 25;
 export const BLOCK_HEIGHT = 68;
 export const INITIAL_FALL_SPEED = 220;
+
 export const SPAWN_INTERVAL = 1200;
+
 export const REPAINT_FPS = 80;
 
 export const SPEED_INCREMENT_EVERY = 5;
 export const SPEED_INCREMENT = 50;
+
+export const SPAWN_INTERVAL_DECREMENT_EVERY = SPEED_INCREMENT_EVERY;
+export const SPAWN_INTERVAL_DECREMENT = 200;
+export const MIN_SPAWN_INTERVAL = 800;
 
 export const usePrecisionDropGame = (fieldWidth: number, fieldHeight: number) => {
   const router = useRouter();
@@ -30,6 +36,8 @@ export const usePrecisionDropGame = (fieldWidth: number, fieldHeight: number) =>
   const gameOverTimeoutRef = useRef<number | null>(null);
 
   const fallSpeedRef = useRef(INITIAL_FALL_SPEED);
+
+  const spawnIntervalRef = useRef<number>(SPAWN_INTERVAL);
 
   const lastSpawn = useRef<number>(0);
   const lastTs = useRef<number>(0);
@@ -83,7 +91,8 @@ export const usePrecisionDropGame = (fieldWidth: number, fieldHeight: number) =>
         const segmentWidth = fieldWidth / NUM_SEGMENTS;
         const gateY = fieldHeight - BLOCK_HEIGHT;
 
-        if (!gameOverRef.current && ts - lastSpawn.current > SPAWN_INTERVAL) {
+        // Використовуємо динамічний інтервал спавну
+        if (!gameOverRef.current && ts - lastSpawn.current > spawnIntervalRef.current) {
           spawnDot(ts);
         }
 
@@ -117,8 +126,17 @@ export const usePrecisionDropGame = (fieldWidth: number, fieldHeight: number) =>
               setScore((v) => {
                 const newScore = v + 1;
 
+                // Прискорення падіння
                 if (newScore % SPEED_INCREMENT_EVERY === 0) {
                   fallSpeedRef.current += SPEED_INCREMENT;
+                }
+
+                // Зменшення інтервалу спавну
+                if (newScore % SPAWN_INTERVAL_DECREMENT_EVERY === 0) {
+                  spawnIntervalRef.current = Math.max(
+                    MIN_SPAWN_INTERVAL,
+                    spawnIntervalRef.current - SPAWN_INTERVAL_DECREMENT,
+                  );
                 }
 
                 return newScore;
@@ -162,7 +180,10 @@ export const usePrecisionDropGame = (fieldWidth: number, fieldHeight: number) =>
     setPattern(0);
     lastTs.current = 0;
     lastSpawn.current = 0;
+
+    // Скидаємо швидкість падіння та інтервал спавну до стартових
     fallSpeedRef.current = INITIAL_FALL_SPEED;
+    spawnIntervalRef.current = SPAWN_INTERVAL;
   }, []);
 
   const onPause = useCallback(() => {

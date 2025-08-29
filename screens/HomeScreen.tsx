@@ -20,7 +20,7 @@ import {
   useSpotTheDifference,
 } from '@/hooks/useGamesResults';
 import { safeMax } from '@/utils/math';
-import { buildDaysLabels, extractScores } from '@/utils/games';
+import { buildDaysLabels, extractAverageTimes, extractScores } from '@/utils/games';
 
 export const HomeScreen = () => {
   const { theme } = useThemeSwitcher();
@@ -30,13 +30,13 @@ export const HomeScreen = () => {
     data: rapidFireData,
     isLoading: rapidFireLoading,
     refetch: rapidFireRefetch,
-  } = useRapidFire(5);
+  } = useRapidFire();
 
   const {
     data: spotTheDifferenceData,
     isLoading: spotTheDifferenceLoading,
     refetch: spotTheDifferenceRefetch,
-  } = useSpotTheDifference(5);
+  } = useSpotTheDifference();
 
   const { data: reactionData, isLoading: reactionLoading, refetch } = useReactionTest(5);
   const {
@@ -56,10 +56,7 @@ export const HomeScreen = () => {
     () =>
       statsLoading
         ? [1]
-        : (statsData
-            ?.filter((item) => item?.time != null)
-            .reverse()
-            .map((item) => item.time) ?? [1]),
+        : (statsData?.filter((item) => item?.time != null).map((item) => item.time) ?? [1]),
     [statsLoading, statsData],
   );
 
@@ -67,10 +64,7 @@ export const HomeScreen = () => {
     () =>
       reactionLoading
         ? []
-        : (reactionData
-            ?.filter((item) => item?.time != null)
-            .reverse()
-            .map((item) => item.time) ?? []),
+        : (reactionData?.filter((item) => item?.time != null).map((item) => item.time) ?? []),
     [reactionLoading, reactionData],
   );
 
@@ -110,6 +104,16 @@ export const HomeScreen = () => {
     [rapidFireLoading, rapidFireData],
   );
 
+  const rapidFireAvg = useMemo(
+    () => (rapidFireLoading ? [] : extractAverageTimes(rapidFireData)),
+    [rapidFireLoading, rapidFireData],
+  );
+
+  const rapidFireHardAvg = useMemo(
+    () => (rapidFireLoading ? [] : extractAverageTimes(rapidFireData, true)),
+    [rapidFireLoading, rapidFireData],
+  );
+
   const spotTheDifferenceScores = useMemo(
     () => (spotTheDifferenceLoading ? [] : extractScores(spotTheDifferenceData)),
     [spotTheDifferenceLoading, spotTheDifferenceData],
@@ -139,7 +143,7 @@ export const HomeScreen = () => {
             open={isOpenChart}
             setOpen={setOpenChart}
             title="Your reaction:"
-            subTitle={`${bestReactionTime.toFixed(2)}s`}
+            subTitle={reactionGameData?.length ? `${bestReactionTime.toFixed(2)}s` : '-'}
             heightCollapse={200}
           >
             <View className="pt-6">
@@ -195,9 +199,9 @@ export const HomeScreen = () => {
       >
         <StatisticModal
           normalHighScore={bestRapidFire || '-'}
-          normalAverage={rapidFireData?.[0]?.lastGameAverageTime || '-'}
+          normalAverage={rapidFireAvg[0] || '-'}
           hardHighScore={bestRapidFireHard || '-'}
-          hardAverage={rapidFireData?.[0]?.hardMode?.lastGameAverageTime || '-'}
+          hardAverage={rapidFireHardAvg[0] || '-'}
         />
       </GlassModal>
     </>

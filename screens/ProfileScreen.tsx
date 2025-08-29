@@ -2,13 +2,22 @@ import { useRef, useState, useEffect, useMemo, useCallback } from 'react';
 import { Text, View, ActivityIndicator } from 'react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
 
+import { safeMax } from '@/utils/math';
+import { useRapidFire } from '@/hooks/useGamesResults';
+import { useImagePicker } from '@/hooks/useImagePicker';
 import { useThemeSwitcher } from '@/context/ThemeContext';
 import { Button, GradientScreenWrapper, GlassModal } from '@/ui';
-import { ScreenHeader, Avatar, StatisticModal } from '@/components';
-import { useImagePicker } from '@/hooks/useImagePicker';
 import { useProfile, useUploadAvatar } from '@/hooks/useProfile';
+import { extractAverageTimes, extractScores } from '@/utils/games';
+import { ScreenHeader, Avatar, StatisticModal } from '@/components';
 
 export const ProfileScreen = () => {
+  const {
+    data: rapidFireData,
+    isLoading: rapidFireLoading,
+    refetch: rapidFireRefetch,
+  } = useRapidFire();
+
   const bottomSheetRef = useRef<BottomSheet>(null);
   const [isOpenModal, setIsOpenModal] = useState(false);
 
@@ -32,6 +41,29 @@ export const ProfileScreen = () => {
       });
     }
   }, [image]);
+
+  const rapidFireScores = useMemo(
+    () => (rapidFireLoading ? [] : extractScores(rapidFireData)),
+    [rapidFireLoading, rapidFireData],
+  );
+
+  const rapidFireHardScores = useMemo(
+    () => (rapidFireLoading ? [] : extractScores(rapidFireData, true)),
+    [rapidFireLoading, rapidFireData],
+  );
+
+  const rapidFireAvg = useMemo(
+    () => (rapidFireLoading ? [] : extractAverageTimes(rapidFireData)),
+    [rapidFireLoading, rapidFireData],
+  );
+
+  const rapidFireHardAvg = useMemo(
+    () => (rapidFireLoading ? [] : extractAverageTimes(rapidFireData, true)),
+    [rapidFireLoading, rapidFireData],
+  );
+
+  const bestRapidFire = safeMax(rapidFireScores);
+  const bestRapidFireHard = safeMax(rapidFireHardScores);
 
   const dateJoined = useMemo(
     () =>
@@ -123,10 +155,10 @@ export const ProfileScreen = () => {
         onClose={() => setIsOpenModal(false)}
       >
         <StatisticModal
-          normalHighScore={45}
-          normalAverage={150}
-          hardHighScore={45}
-          hardAverage={150}
+          normalHighScore={bestRapidFire || '-'}
+          normalAverage={rapidFireAvg[0] || '-'}
+          hardHighScore={bestRapidFireHard || '-'}
+          hardAverage={rapidFireHardAvg[0] || '-'}
         />
       </GlassModal>
     </>
