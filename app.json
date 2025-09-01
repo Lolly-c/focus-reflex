@@ -2,30 +2,35 @@
   "expo": {
     "name": "focus-reflex",
     "slug": "focus-reflex",
+    "owner": "lolly_car",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "scheme": "focusreflex",
+
     "ios": {
       "supportsTablet": true,
       "bundler": "metro",
       "bundleIdentifier": "com.anonymous.focus-reflex"
     },
+
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.anonymous.focusreflex"
+      "package": "com.anonymous.focusreflex",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro"
     },
     "plugins": [
+      "expo-notifications",
       "expo-router",
       [
         "expo-splash-screen",
@@ -52,6 +57,12 @@
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "5d9af757-1c96-433b-9aa9-adf752c469ae"
+      }
+    }
   }
 }

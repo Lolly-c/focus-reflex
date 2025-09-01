@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AuthProvider, useAuth } from '@/context/AuthProvider';
 import { queryClient } from '@/api/queryClient';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import './../global.css';
 
 SplashScreen.setOptions({
@@ -21,6 +22,8 @@ SplashScreen.preventAutoHideAsync();
 function AppNavigator() {
   const { accessToken, loading } = useAuth();
   const router = useRouter();
+  const { expoPushToken, notification, sendTestNotification, isRegistering, error } =
+    usePushNotifications();
 
   useEffect(() => {
     if (!loading) {
