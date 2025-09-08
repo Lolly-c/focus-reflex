@@ -3,9 +3,12 @@ import axios from 'axios';
 import { getAccessToken, getRefreshToken, saveTokens, removeTokens } from './tokenStore';
 import { authClient } from './authClient';
 import { API_BASE_URL } from '@env';
+import Constants from 'expo-constants';
 
+// Prefer .env value via @env first, then Constants.expoConfig.extra.API_URL (production), then Expo public env, then generic env, then localhost
 export const API_BASE =
   API_BASE_URL ||
+  Constants.expoConfig?.extra?.API_URL ||
   (process.env.EXPO_PUBLIC_API_URL as string | undefined) ||
   (process.env.API_URL as string | undefined) ||
   'http://localhost:3000/api';
