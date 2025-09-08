@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "324607894660",
+    "project_id": "focus-reflex-31a85",
+    "storage_bucket": "focus-reflex-31a85.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:324607894660:android:044902be06e43d8e610ed1",
+        "android_client_info": {
+          "package_name": "com.anonymous.focusreflex"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARanGm0pp0BVECBsKZFmEo_-EvuuuNq8Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

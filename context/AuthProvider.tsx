@@ -5,6 +5,7 @@ import { setAuthFailureHandler } from '@/api/clients';
 import { queryClient } from '@/api/queryClient';
 import { useRouter } from 'expo-router';
 import { useLogout } from '@/hooks/useAuthActions';
+import { PushService } from '@/api/services/pushService';
 
 type AuthContextType = {
   accessToken: string | null;
@@ -57,6 +58,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const logout = async () => {
+    try {
+      await PushService.removeTokenOnBackend();
+    } catch {}
     await removeTokens();
     logoutMutation();
     setAccessToken(null);

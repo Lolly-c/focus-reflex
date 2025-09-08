@@ -1,0 +1,36 @@
+{
+  "cli": {
+    "version": ">= 3.20.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "API_URL": "https://focus-reflex-server-flw7.onrender.com"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "ios": {
+        "resourceClass": "m-medium"
+      },
+      "env": {
+        "API_URL": "https://focus-reflex-server-flw7.onrender.com"
+      }
+    },
+    "production": {
+      "ios": {
+        "image": "latest",
+        "resourceClass": "m-medium"
+      },
+      "env": {
+        "API_URL": "https://focus-reflex-server-flw7.onrender.com"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
