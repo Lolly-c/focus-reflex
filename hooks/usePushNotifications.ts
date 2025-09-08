@@ -12,7 +12,7 @@ export interface UsePushNotificationsReturn {
   error: string | null;
 }
 
-export function usePushNotifications(): UsePushNotificationsReturn {
+export function usePushNotifications(enabled = true): UsePushNotificationsReturn {
   const router = useRouter();
   const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
   const [notification, setNotification] = useState<Notifications.Notification | undefined>();
@@ -24,6 +24,8 @@ export function usePushNotifications(): UsePushNotificationsReturn {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
+
     const registerPushNotifications = async () => {
       try {
         setIsRegistering(true);
@@ -45,7 +47,7 @@ export function usePushNotifications(): UsePushNotificationsReturn {
     };
 
     registerPushNotifications();
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     const notificationListener = Notifications.addNotificationReceivedListener((notification) => {
@@ -61,6 +63,10 @@ export function usePushNotifications(): UsePushNotificationsReturn {
         router.push(`/`);
       } else if (data?.type === 'profile') {
         router.push('/profile');
+      } else if (data?.type === 'achievement') {
+        router.push('/profile');
+      } else if (data?.type === 'reminder') {
+        router.push('/');
       }
     });
 

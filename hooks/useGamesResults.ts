@@ -11,6 +11,7 @@ import {
   saveSpotTheDifference,
 } from '../api/services/games';
 import { queryClient } from '../api/queryClient';
+import { PushService } from '../api/services/pushService';
 
 // ==== Reaction Test ====
 export const useReactionTest = (limit = 10, offset = 0) =>
@@ -22,7 +23,13 @@ export const useReactionTest = (limit = 10, offset = 0) =>
 export const useSaveReactionTest = () =>
   useMutation({
     mutationFn: saveReactionTest,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['reaction-test'] }),
+    onSuccess: async (data) => {
+      queryClient.invalidateQueries({ queryKey: ['reaction-test'] });
+      await PushService.sendGameNotification('reaction-test', 'Great reaction time! Keep practicing to improve.', {
+        time: data.time,
+        score: data.time,
+      });
+    },
   });
 
 export const useReactionTestStats = () =>
@@ -41,7 +48,13 @@ export const useRapidFire = (limit = 10, offset = 0) =>
 export const useSaveRapidFire = () =>
   useMutation({
     mutationFn: saveRapidFire,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['rapid-fire'] }),
+    onSuccess: async (data) => {
+      queryClient.invalidateQueries({ queryKey: ['rapid-fire'] });
+      await PushService.sendGameNotification('rapid-fire', 'Great job! New level unlocked.', {
+        score: data.score,
+        level: data.score,
+      });
+    },
   });
 
 // ==== Precision Drop ====
@@ -54,7 +67,17 @@ export const usePrecisionDrop = (limit = 10, offset = 0) =>
 export const useSavePrecisionDrop = () =>
   useMutation({
     mutationFn: savePrecisionDrop,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['precision-drop'] }),
+    onSuccess: async (data) => {
+      queryClient.invalidateQueries({ queryKey: ['precision-drop'] });
+      await PushService.sendGameNotification('precision-drop', 'Great job! New level unlocked.', {
+        score: data.score,
+        level: data.score,
+      });
+      
+      if (data.score > 50) {
+        await PushService.sendAchievementNotification('Seven-day streak', 'You trained 7 days in a row!');
+      }
+    },
   });
 
 // ==== Spot the Difference ====
@@ -67,5 +90,11 @@ export const useSpotTheDifference = (limit = 10, offset = 0) =>
 export const useSaveSpotTheDifference = () =>
   useMutation({
     mutationFn: saveSpotTheDifference,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['spot-the-difference'] }),
+    onSuccess: async (data) => {
+      queryClient.invalidateQueries({ queryKey: ['spot-the-difference'] });
+      await PushService.sendGameNotification('spot-the-difference', 'Great job! New level unlocked.', {
+        score: data.score,
+        level: data.score,
+      });
+    },
   });

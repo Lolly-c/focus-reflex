@@ -56,7 +56,7 @@ function AppNavigator() {
   const { accessToken, loading } = useAuth();
   const router = useRouter();
   const { expoPushToken, notification, sendTestNotification, isRegistering, error } =
-    usePushNotifications();
+    usePushNotifications(!!accessToken);
 
   useEffect(() => {
     if (!loading) {

@@ -2,8 +2,11 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 
 import { apiClient } from '../clients';
+
+const DEVICE_TOKEN_ID_KEY = 'device_token_id';
 
 export interface PushTokenData {
   expoPushToken: string;
@@ -76,19 +79,15 @@ export class PushService {
   }
 
   static async registerTokenWithBackend(token: string): Promise<void> {
-    try {
-      const payload: PushTokenData = {
-        expoPushToken: token,
-        deviceType: Platform.OS,
-        deviceId: Device.modelName ?? 'unknown',
-      };
-
-      await apiClient.post('/notifications/register-token', payload);
-      console.log('Push token registered with backend successfully');
-    } catch (error) {
-      console.error('Failed to register push token with backend:', error);
-      throw error;
-    }
+    const payload: PushTokenData = {
+      expoPushToken: token,
+      deviceType: Platform.OS,
+      deviceId: Device.modelName ?? 'unknown',
+    };
+    const { data } = await apiClient.post('/notifications/register-token', payload);
+    const tokenId = data?.data?.id;
+    if (tokenId) await SecureStore.setItemAsync(DEVICE_TOKEN_ID_KEY, tokenId);
+    console.log('Push token registered with backend successfully');
   }
 
   static async sendTestNotification(): Promise<void> {
@@ -99,6 +98,35 @@ export class PushService {
       console.error('Failed to send test notification:', error);
       throw error;
     }
+  }
+
+  static async removeTokenOnBackend(): Promise<void> {
+    const tokenId = await SecureStore.getItemAsync(DEVICE_TOKEN_ID_KEY);
+    if (!tokenId) return;
+    try {
+      await apiClient.delete(`/notifications/remove-token/${tokenId}`);
+    } finally {
+      await SecureStore.deleteItemAsync(DEVICE_TOKEN_ID_KEY);
+    }
+  }
+
+  // опційно — інспектнути всі токени юзера
+  static async fetchMyDeviceTokens() {
+    const { data } = await apiClient.get('/notifications/device-tokens');
+    return data?.data ?? [];
+  }
+
+  // бізнес-тригери
+  static async sendGameNotification(gameType: string, message: string, data?: Record<string, any>) {
+    await apiClient.post('/notifications/game', { userId: undefined, gameType, message, data });
+  }
+
+  static async sendAchievementNotification(achievement: string, description: string) {
+    await apiClient.post('/notifications/achievement', { userId: undefined, achievement, description });
+  }
+
+  static async sendDailyReminder(message?: string) {
+    await apiClient.post('/notifications/daily-reminder', { userId: undefined, message });
   }
 
   static setupNotificationHandler(): void {
